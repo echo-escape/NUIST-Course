@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="450" viewBox="0 0 940 450">
+  <rect width="940" height="450" fill="#ffffff"/>
+  <defs>
+    <marker id="m-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="m-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="m-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284c7"/>
+    </marker>
+    <marker id="m-org" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+    <marker id="m-grn" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="38" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="21" font-weight="700" fill="#0f172a">图 5.13 段页式存储地址变换（无快表时共 3 次访存）</text>
+
+  <!-- 段表寄存器 -->
+  <rect x="30" y="92" width="218" height="68" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="139" y="114" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" font-weight="600" fill="#334155">段表寄存器</text>
+  <rect x="42" y="124" width="96" height="28" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="90" y="143" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" fill="#334155">始址</text>
+  <rect x="138" y="124" width="98" height="28" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="187" y="143" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" fill="#334155">长度 TL</text>
+
+  <!-- 检查 1: S >= TL? -->
+  <polygon points="352,82 416,126 352,170 288,126" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="352" y="131" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" font-weight="700" fill="#b91c1c">1: S ≥ TL?</text>
+  <line x1="248" y1="126" x2="285" y2="126" stroke="#334155" stroke-width="2" marker-end="url(#m-gray)"/>
+  <line x1="352" y1="82" x2="352" y2="56" stroke="#dc2626" stroke-width="2" marker-end="url(#m-red)"/>
+  <text x="364" y="68" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" font-weight="700" fill="#dc2626">是 → 越界</text>
+
+  <!-- 逻辑地址结构 (S, P, W)（用户视角为二维） -->
+  <rect x="466" y="92" width="444" height="68" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="688" y="114" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" font-weight="700" fill="#1e3a8a">逻辑地址结构 (S, P, W)（用户视角为二维）</text>
+  <rect x="480" y="124" width="138" height="28" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="549" y="143" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#0f172a">段号 S</text>
+  <rect x="618" y="124" width="140" height="28" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+  <text x="688" y="143" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#0f172a">段内页号 P</text>
+  <rect x="758" y="124" width="138" height="28" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+  <text x="827" y="143" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#0f172a">页内偏移 W</text>
+
+  <!-- S -> 检查 1 -->
+  <polyline points="525,160 525,176 375,176 372,158" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#m-blue)"/>
+
+  <!-- ① 第 1 次访存：段表 -->
+  <text x="148" y="226" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#b45309">① 第 1 次访存：段表</text>
+  <rect x="44" y="242" width="212" height="140" fill="#ffffff" stroke="#d97706" stroke-width="2.2"/>
+  <rect x="46" y="290" width="208" height="44" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="150" y="318" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#0f172a">页表长 | 页表始址</text>
+
+  <!-- 段表寄存器始址 + 检查1通过 -> 段表 -->
+  <polyline points="90,160 90,198 228,198 228,238" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#m-gray)"/>
+  <polyline points="352,170 352,198 228,198" fill="none" stroke="#16a34a" stroke-width="2"/>
+
+  <!-- 检查 2: P >= 页表长? -->
+  <polygon points="376,266 456,312 376,358 296,312" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="376" y="317" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" font-weight="700" fill="#b91c1c">2: P ≥ 页表长?</text>
+  <line x1="256" y1="312" x2="293" y2="312" stroke="#d97706" stroke-width="2" marker-end="url(#m-org)"/>
+  <line x1="376" y1="266" x2="376" y2="222" stroke="#dc2626" stroke-width="2" marker-end="url(#m-red)"/>
+  <text x="388" y="236" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="14" font-weight="700" fill="#dc2626">是 → 越界</text>
+
+  <!-- P -> 检查 2 -->
+  <polyline points="688,160 688,200 420,200 408,282" fill="none" stroke="#0284c7" stroke-width="2" marker-end="url(#m-cyan)"/>
+
+  <!-- ② 第 2 次访存：段页表 -->
+  <text x="572" y="226" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#1d4ed8">② 第 2 次访存：段页表</text>
+  <rect x="498" y="242" width="148" height="140" fill="#ffffff" stroke="#0284c7" stroke-width="2.2"/>
+  <rect x="500" y="290" width="144" height="44" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="572" y="318" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#0f172a">P → 物理块号 b</text>
+  <line x1="456" y1="312" x2="495" y2="312" stroke="#16a34a" stroke-width="2" marker-end="url(#m-grn)"/>
+
+  <!-- ③ 第 3 次访存：主存 -->
+  <text x="802" y="226" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#15803d">③ 第 3 次访存：主存</text>
+  <rect x="720" y="242" width="164" height="140" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+  <rect x="722" y="290" width="160" height="44" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+  <text x="802" y="318" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#0f172a">物理块 b + 偏移 W</text>
+  <line x1="646" y1="312" x2="717" y2="312" stroke="#16a34a" stroke-width="2" marker-end="url(#m-grn)"/>
+
+  <!-- W -> 主存 -->
+  <polyline points="852,160 852,198 908,198 908,312 887,312" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#m-grn)"/>
+
+  <!-- 底部公式 -->
+  <text x="470" y="424" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" fill="#334155">最终物理地址 = 块号 b × 页面大小 L + 偏移 W（快表命中时 1 次访存）</text>
+</svg>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 4 章 进程同步与死锁 · 交互式机制演示</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-fg: #0f172a;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 32px; }
+    header {
+      background: #1e293b;
+      color: #fff;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0 0 4px; font-size: 19px; }
+    header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid #475569;
+      background: #334155;
+      color: #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .tab-panel { display: block; }
+    .tab-panel.hidden { display: none; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 13px;
+    }
+    .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button.btn {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--text);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    button.btn.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    button.btn.secondary {
+      background: var(--secondary);
+      color: var(--secondary-fg);
+    }
+    button.btn.danger {
+      border-color: var(--error);
+      color: var(--error);
+      background: var(--card);
+    }
+    select, input[type="number"] {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    input[type="number"] { width: 56px; }
+    .box {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .slot {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 12px;
+      background: var(--content);
+      color: var(--muted);
+    }
+    .slot.filled {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .ph-card {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: var(--content);
+      font-size: 12px;
+    }
+    .ph-card.bad { border-color: var(--error); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: left; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--card-border); }
+    th { color: var(--muted); font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .log-box { max-height: 170px; overflow-y: auto; line-height: 1.65; }
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 4px; }
+    .text-ok { color: var(--success); font-weight: 700; }
+    .text-err { color: var(--error); font-weight: 700; }
+    .text-warn { color: var(--warning); font-weight: 700; }
+    .text-primary { color: var(--primary); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12px; }
+    h2 { margin: 0 0 4px; font-size: 15px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>第 4 章《进程同步与死锁》交互式原理演示</h1>
+      <p>覆盖信号量 PV 步进、P 顺序颠倒死锁复现、哲学家进餐破局、银行家算法安全性检算与死锁检测对照</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn" data-tab="pc" aria-selected="true">1. 生产者-消费者 &amp; PV 顺序</button>
+      <button class="tab-btn" data-tab="phil" aria-selected="false">2. 哲学家进餐防死锁</button>
+      <button class="tab-btn" data-tab="banker" aria-selected="false">3. 银行家算法检算</button>
+      <button class="tab-btn" data-tab="detect" aria-selected="false">4. 死锁检测算法</button>
+    </nav>
+  </header>
+
+  <!-- TAB 1: Producer-Consumer -->
+  <section id="panel-pc" class="tab-panel">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>缓冲池（容量 N = 4）与信号量状态演进</h2>
+          <p class="muted" style="margin:0;">实时观察 empty、full、mutex 取值；切换“陷阱顺序”可复现满缓冲时抱锁阻塞造成的死锁。</p>
+        </div>
+        <div class="group">
+          <select id="pc-order">
+            <option value="safe">正确顺序：先同步 P(empty/full)，后互斥 P(mutex)</option>
+            <option value="bug">陷阱顺序：先互斥 P(mutex)，后同步 P(empty/full)</option>
+          </select>
+          <button id="pc-reset" class="btn secondary">重置</button>
+        </div>
+      </div>
+
+      <div class="grid-3 mono">
+        <div class="box">
+          <div class="muted">empty（空缓冲数）</div>
+          <div id="pc-empty" class="stat-val"></div>
+        </div>
+        <div class="box">
+          <div class="muted">full（满缓冲数）</div>
+          <div id="pc-full" class="stat-val"></div>
+        </div>
+        <div class="box">
+          <div class="muted">mutex（互斥锁）</div>
+          <div id="pc-mutex" class="stat-val"></div>
+        </div>
+      </div>
+
+      <div id="pc-slots" class="grid-4 mono"></div>
+
+      <div class="group" style="margin-bottom:14px;">
+        <button id="pc-prod-full" class="btn primary">执行 1 次完整生产</button>
+        <button id="pc-cons-full" class="btn">执行 1 次完整消费</button>
+        <button id="pc-demo-deadlock" class="btn danger">一键复现“错序满缓冲死锁”</button>
+      </div>
+
+      <div id="pc-log" class="box mono log-box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: Dining Philosophers -->
+  <section id="panel-phil" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>哲学家进餐：并发拿左筷死锁 vs 三种解决策略</h2>
+          <p class="muted" style="margin:0;">5 位哲学家 P0~P4 同时饥饿拿筷子，观察是否陷入环形等待。</p>
+        </div>
+        <div class="group">
+          <button class="btn primary ph-btn" data-m="naive">朴素先左后右 (死锁!)</button>
+          <button class="btn ph-btn" data-m="limit4">策略1：至多 4 人上桌</button>
+          <button class="btn ph-btn" data-m="oddeven">策略2：奇左偶右不同序</button>
+          <button class="btn ph-btn" data-m="and">策略3：AND 信号量同时拿</button>
+        </div>
+      </div>
+      <div id="ph-grid" class="grid-5"></div>
+      <div id="ph-summary" class="box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: Banker's Algorithm -->
+  <section id="panel-banker" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>银行家算法安全性检算器（5 进程 P0~P4 示例）</h2>
+          <p class="muted" style="margin:0;">系统总资源 A=10, B=5, C=7；实时追踪 Available、试分配与安全性检测序列。</p>
+        </div>
+        <div class="group">
+          <button id="bk-reset-t0" class="btn secondary">重置到 T0 (Available 3,3,2)</button>
+          <button id="bk-apply-p1" class="btn">先批准 P1(1,0,2) → Available 2,3,0</button>
+        </div>
+      </div>
+
+      <div class="box group" style="margin-bottom:14px;">
+        <strong>发起资源请求：</strong>
+        <select id="bk-pid">
+          <option value="0">P0</option>
+          <option value="1" selected>P1</option>
+          <option value="2">P2</option>
+          <option value="3">P3</option>
+          <option value="4">P4</option>
+        </select>
+        <label>A: <input id="bk-ra" type="number" min="0" max="10" value="1" /></label>
+        <label>B: <input id="bk-rb" type="number" min="0" max="10" value="0" /></label>
+        <label>C: <input id="bk-rc" type="number" min="0" max="10" value="2" /></label>
+        <button id="bk-check-req" class="btn primary">检验并试分配</button>
+        <button class="btn bk-preset" data-p="1" data-v="1,0,2">P1(1,0,2)</button>
+        <button class="btn bk-preset" data-p="4" data-v="3,3,0">P4(3,3,0)</button>
+        <button class="btn bk-preset" data-p="0" data-v="0,2,0">P0(0,2,0)</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="box" style="overflow-x:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>当前系统资源快照</strong>
+            <span id="bk-avail" class="mono text-primary"></span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>进程</th><th>Max (A B C)</th><th>Allocation</th><th>Need (Max-Alloc)</th></tr>
+            </thead>
+            <tbody id="bk-tbody"></tbody>
+          </table>
+        </div>
+        <div class="box">
+          <div style="font-weight:700;margin-bottom:8px;">银行家四步检算与安全序列过程</div>
+          <div id="bk-trace" class="mono" style="line-height:1.65;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Deadlock Detection -->
+  <section id="panel-detect" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>死锁检测算法对照（使用 Request 而非 Need）</h2>
+          <p class="muted" style="margin:0;">总资源 A=7, B=2, C=6，当前空闲 Available = (0, 0, 0)。比较 T0 正常状态与 P2 多申请 1 个 C 后的死锁现场。</p>
+        </div>
+        <div class="group">
+          <button id="dt-ok" class="btn primary">情形 1：T0 状态 (无死锁)</button>
+          <button id="dt-bad" class="btn">情形 2：P2 追加 Request C=1 (死锁!)</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="box" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>进程</th><th>Allocation</th><th>Request</th><th>检测结束 Finish</th></tr>
+            </thead>
+            <tbody id="dt-tbody"></tbody>
+          </table>
+        </div>
+        <div id="dt-trace" class="box mono" style="line-height:1.65;"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = {
+    pc: document.getElementById('panel-pc'),
+    phil: document.getElementById('panel-phil'),
+    banker: document.getElementById('panel-banker'),
+    detect: document.getElementById('panel-detect')
+  };
+  tabBtns.forEach(btn => btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+    Object.entries(panels).forEach(([k, el]) => el.classList.toggle('hidden', k !== btn.dataset.tab));
+  }));
+
+  // ============ TAB 1: PRODUCER-CONSUMER ============
+  const PC_N = 4;
+  let pc = {};
+  function resetPC() {
+    pc = {
+      empty: PC_N,
+      full: 0,
+      mutex: 1,
+      slots: [null, null, null, null],
+      inIdx: 0,
+      outIdx: 0,
+      nextId: 1,
+      deadlocked: false,
+      logs: [{ msg: '初始化：容量 N=4，empty=4, full=0, mutex=1。', tone: 'normal' }]
+    };
+    renderPC();
+  }
+  function logPC(msg, tone = 'normal') {
+    pc.logs.unshift({ msg, tone });
+  }
+  function renderPC() {
+    document.getElementById('pc-empty').textContent = pc.empty;
+    document.getElementById('pc-full').textContent = pc.full;
+    document.getElementById('pc-mutex').textContent = pc.mutex;
+    document.getElementById('pc-slots').innerHTML = pc.slots.map((v, i) =>
+      `<div class="slot ${v ? 'filled' : ''}">
+        <div>槽位 [${i}]</div>
+        <div style="font-weight:700;margin-top:4px;">${v || '空'}</div>
+        <div style="margin-top:2px;opacity:0.85;">${i === pc.inIdx ? '← in' : ''} ${i === pc.outIdx ? '← out' : ''}</div>
+      </div>`
+    ).join('');
+    document.getElementById('pc-log').innerHTML = pc.logs.map(l => {
+      const cls = l.tone === 'err' ? 'text-err' : l.tone === 'ok' ? 'text-ok' : '';
+      return `<div class="${cls}">${l.msg}</div>`;
+    }).join('');
+  }
+  document.getElementById('pc-prod-full').addEventListener('click', () => {
+    if (pc.deadlocked) { logPC('系统处于死锁状态，请先重置！', 'err'); renderPC(); return; }
+    const bug = document.getElementById('pc-order').value === 'bug';
+    if (!bug) {
+      if (pc.empty <= 0) { logPC('生产者执行 P(empty)：empty=0，无空槽，生产者阻塞等待消费者释放 empty（未拿 mutex，安全！）。', 'err'); renderPC(); return; }
+      pc.empty--; pc.mutex--;
+      const item = `产品#${pc.nextId++}`;
+      pc.slots[pc.inIdx] = item;
+      pc.inIdx = (pc.inIdx + 1) % PC_N;
+      pc.mutex++; pc.full++;
+      logPC(`生产者：P(empty) → P(mutex) → 放入 ${item} → V(mutex) → V(full)。当前 empty=${pc.empty}, full=${pc.full}。`, 'ok');
+    } else {
+      if (pc.empty <= 0) {
+        pc.mutex--; pc.empty--;
+        pc.deadlocked = true;
+        logPC('死锁爆发！缓冲已满时，生产者先 P(mutex) 抢占了锁 (mutex=0)，随后 P(empty) 减为 -1 并抱着锁阻塞！此时消费者想进缓冲区腾空位也会卡在 P(mutex)，永久死锁！', 'err');
+      } else {
+        pc.mutex--; pc.empty--;
+        const item = `产品#${pc.nextId++}`;
+        pc.slots[pc.inIdx] = item;
+        pc.inIdx = (pc.inIdx + 1) % PC_N;
+        pc.mutex++; pc.full++;
+        logPC(`(错序但暂有空位) 放入 ${item}；注意一旦满缓冲再生产就会死锁！`, 'ok');
+      }
+    }
+    renderPC();
+  });
+  document.getElementById('pc-cons-full').addEventListener('click', () => {
+    if (pc.deadlocked) { logPC('消费者执行 P(mutex)：锁被阻塞中的生产者死死抱着！消费者也阻塞，双方永久死锁！', 'err'); renderPC(); return; }
+    if (pc.full <= 0) { logPC('消费者执行 P(full)：full=0，缓冲为空，消费者等待（安全，未占用 mutex）。', 'err'); renderPC(); return; }
+    pc.full--; pc.mutex--;
+    const item = pc.slots[pc.outIdx];
+    pc.slots[pc.outIdx] = null;
+    pc.outIdx = (pc.outIdx + 1) % PC_N;
+    pc.mutex++; pc.empty++;
+    logPC(`消费者：P(full) → P(mutex) → 取出 ${item} → V(mutex) → V(empty)。当前 empty=${pc.empty}, full=${pc.full}。`, 'ok');
+    renderPC();
+  });
+  document.getElementById('pc-demo-deadlock').addEventListener('click', () => {
+    document.getElementById('pc-order').value = 'bug';
+    pc = {
+      empty: -1,
+      full: 4,
+      mutex: -1,
+      slots: ['产品#1','产品#2','产品#3','产品#4'],
+      inIdx: 0,
+      outIdx: 0,
+      nextId: 5,
+      deadlocked: true,
+      logs: [{ msg: '已模拟“错序满缓冲死锁”：缓冲满(empty=0)时生产者先 P(mutex=0) 再 P(empty=-1) 抱锁阻塞；消费者来取数据时卡在 P(mutex=-1) 无法唤醒生产者！', tone: 'err' }]
+    };
+    renderPC();
+  });
+  document.getElementById('pc-reset').addEventListener('click', resetPC);
+  resetPC();
+
+  // ============ TAB 2: DINING PHILOSOPHERS ============
+  function renderPhil(mode) {
+    document.querySelectorAll('.ph-btn').forEach(b => {
+      b.className = b.dataset.m === mode ? 'btn primary ph-btn' : 'btn ph-btn';
+    });
+    const cards = [];
+    let summary = '';
+    if (mode === 'naive') {
+      for (let i = 0; i < 5; i++) {
+        cards.push({ name: `哲学家 P${i}`, act: `拿左筷 #${i} ✓<br>等右筷 #${(i+1)%5} ✗`, status: '阻塞死锁', bad: true });
+      }
+      summary = '结果：5 根筷子信号量全部降为 0，每位哲学家都拿着左筷等右筷，构成闭合等待环 → 发生死锁！';
+    } else if (mode === 'limit4') {
+      for (let i = 0; i < 4; i++) {
+        const eat = i === 3;
+        cards.push({ name: `哲学家 P${i}`, act: eat ? `拿 #3 和 #4 ✓` : `拿左筷 #${i} ✓${i===0?' (暂等#1)':''}`, status: eat ? '进餐中 ✓' : '排队/等待', bad: false });
+      }
+      cards.push({ name: '哲学家 P4', act: '因 count=0 被挡在桌外', status: '阻塞在桌外', bad: false });
+      summary = '结果：至多 4 人上桌抢 5 根筷子，根据抽屉原理，至少有 1 位（如 P3）一定能同时拿到左右两根筷子吃完并归还 → 无死锁！';
+    } else if (mode === 'oddeven') {
+      for (let i = 0; i < 5; i++) {
+        const odd = i % 2 === 1;
+        const first = odd ? i : (i + 1) % 5;
+        const second = odd ? (i + 1) % 5 : i;
+        const winner = i === 1 || i === 3;
+        cards.push({ name: `P${i} (${odd ? '奇数' : '偶数'})`, act: `先拿 #${first}，再拿 #${second}`, status: winner ? '进餐中 ✓' : '等待邻座放下', bad: false });
+      }
+      summary = '结果：奇偶号拿筷方向相反（如 P0 先抢 #1，P1 也先抢 #1），相邻两人竞争同一根筷子，破坏了“循环等待”条件 → 绝不死锁！';
+    } else {
+      for (let i = 0; i < 5; i++) {
+        const eat = i === 0 || i === 2;
+        cards.push({ name: `哲学家 P${i}`, act: `Swait(筷${i}, 筷${(i+1)%5})`, status: eat ? '同时获两筷进餐 ✓' : '空手等待(不占筷)', bad: false });
+      }
+      summary = '结果：AND 型信号量保证要么两根同时到手开吃，要么一根都不拿并阻塞（破坏“请求和保持”条件） → 绝不死锁！';
+    }
+    document.getElementById('ph-grid').innerHTML = cards.map(c =>
+      `<div class="ph-card ${c.bad ? 'bad' : ''}">
+        <div style="font-weight:700;">${c.name}</div>
+        <div class="muted" style="margin-top:4px;">${c.act}</div>
+        <div class="${c.bad ? 'text-err' : 'text-ok'}" style="margin-top:8px;">${c.status}</div>
+      </div>`
+    ).join('');
+    document.getElementById('ph-summary').textContent = summary;
+  }
+  document.querySelectorAll('.ph-btn').forEach(b => b.addEventListener('click', () => renderPhil(b.dataset.m)));
+  renderPhil('naive');
+
+  // ============ TAB 3: BANKER'S ALGORITHM ============
+  const BASE_T0 = {
+    avail: [3, 3, 2],
+    procs: [
+      { name: 'P0', max: [7,5,3], alloc: [0,1,0] },
+      { name: 'P1', max: [3,2,2], alloc: [2,0,0] },
+      { name: 'P2', max: [9,0,2], alloc: [3,0,2] },
+      { name: 'P3', max: [2,2,2], alloc: [2,1,1] },
+      { name: 'P4', max: [4,3,3], alloc: [0,0,2] }
+    ]
+  };
+  let bkState = null;
+
+  function checkSafety(avail, procs) {
+    const work = [...avail];
+    const finish = procs.map(() => false);
+    const seq = [];
+    const logs = [];
+    let progress = true;
+    while (progress) {
+      progress = false;
+      for (let i = 0; i < procs.length; i++) {
+        if (finish[i]) continue;
+        const need = procs[i].max.map((m, j) => m - procs[i].alloc[j]);
+        if (need.every((n, j) => n <= work[j])) {
+          const before = [...work];
+          for (let j = 0; j < 3; j++) work[j] += procs[i].alloc[j];
+          finish[i] = true;
+          seq.push(procs[i].name);
+          logs.push(`选 ${procs[i].name}: Need(${need.join(',')}) ≤ Work(${before.join(',')}) → 完成回收 Alloc(${procs[i].alloc.join(',')}) → Work=${work.join(',')}`);
+          progress = true;
+        }
+      }
+    }
+    return { safe: finish.every(Boolean), seq, logs };
+  }
+
+  function renderBanker(traceLines = null) {
+    document.getElementById('bk-avail').textContent = `Available = (${bkState.avail.join(', ')})`;
+    document.getElementById('bk-tbody').innerHTML = bkState.procs.map(p => {
+      const need = p.max.map((m, j) => m - p.alloc[j]);
+      return `<tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.max.join(' ')}</td>
+        <td>${p.alloc.join(' ')}</td>
+        <td>${need.join(' ')}</td>
+      </tr>`;
+    }).join('');
+    if (traceLines) {
+      document.getElementById('bk-trace').innerHTML = traceLines.map(x => `<div>${x}</div>`).join('');
+    } else {
+      const res = checkSafety(bkState.avail, bkState.procs);
+      document.getElementById('bk-trace').innerHTML =
+        `<div class="text-ok">当前处于安全状态！安全序列之一：&lt;${res.seq.join(', ')}&gt;</div>` +
+        res.logs.map(l => `<div>• ${l}</div>`).join('');
+    }
+  }
+
+  function resetBankerT0() {
+    bkState = JSON.parse(JSON.stringify(BASE_T0));
+    renderBanker();
+  }
+
+  function handleBkReq(pid, req) {
+    if (req.some(r => Number.isNaN(r) || r < 0)) {
+      renderBanker([`<span class="text-err">输入非法：资源请求向量分量不能为负数或空值（收到 ${req.join(', ')}），请重新输入非负整数！</span>`]);
+      return;
+    }
+    const p = bkState.procs[pid];
+    const need = p.max.map((m, j) => m - p.alloc[j]);
+    const lines = [`收到请求：${p.name} Request = (${req.join(', ')})`];
+    if (!req.every((r, j) => r <= need[j])) {
+      lines.push(`<span class="text-err">① 失败：Request(${req.join(',')}) &gt; Need(${need.join(',')})，超过最大需求声明，报错！</span>`);
+      renderBanker(lines); return;
+    }
+    lines.push(`① 通过：Request ≤ Need(${need.join(',')})`);
+    if (!req.every((r, j) => r <= bkState.avail[j])) {
+      lines.push(`<span class="text-warn">② 阻塞等待：Request(${req.join(',')}) &gt; Available(${bkState.avail.join(',')})，当前余量不足！</span>`);
+      renderBanker(lines); return;
+    }
+    lines.push(`② 通过：Request ≤ Available(${bkState.avail.join(',')})`);
+
+    const nextAvail = bkState.avail.map((a, j) => a - req[j]);
+    const nextProcs = JSON.parse(JSON.stringify(bkState.procs));
+    for (let j = 0; j < 3; j++) nextProcs[pid].alloc[j] += req[j];
+    lines.push(`③ 试分配后：Available = (${nextAvail.join(',')})，${p.name} Alloc=(${nextProcs[pid].alloc.join(',')})`);
+
+    const res = checkSafety(nextAvail, nextProcs);
+    if (res.safe) {
+      bkState.avail = nextAvail;
+      bkState.procs = nextProcs;
+      lines.push(`<span class="text-ok">④ 安全检查通过！存在安全序列 &lt;${res.seq.join(', ')}&gt;，正式批准分配！</span>`);
+      res.logs.forEach(l => lines.push(`  • ${l}`));
+    } else {
+      lines.push(`<span class="text-err">④ 安全检查失败！试分配后进入不安全状态，已全部回滚复原，${p.name} 必须等待！</span>`);
+      res.logs.forEach(l => lines.push(`  • ${l}`));
+      if (res.logs.length === 0) lines.push(`  • 当前 Work=(${nextAvail.join(',')}) 无法满足任何未完成进程的 Need。`);
+    }
+    renderBanker(lines);
+  }
+
+  document.getElementById('bk-reset-t0').addEventListener('click', resetBankerT0);
+  document.getElementById('bk-apply-p1').addEventListener('click', () => { resetBankerT0(); handleBkReq(1, [1, 0, 2]); });
+  document.getElementById('bk-check-req').addEventListener('click', () => {
+    const pid = parseInt(document.getElementById('bk-pid').value, 10);
+    const req = ['bk-ra','bk-rb','bk-rc'].map(id => {
+      const raw = document.getElementById(id).value.trim();
+      return raw === '' ? NaN : Number(raw);
+    });
+    handleBkReq(pid, req);
+  });
+  document.querySelectorAll('.bk-preset').forEach(b => b.addEventListener('click', () => {
+    document.getElementById('bk-pid').value = b.dataset.p;
+    const vals = b.dataset.v.split(',').map(Number);
+    document.getElementById('bk-ra').value = vals[0];
+    document.getElementById('bk-rb').value = vals[1];
+    document.getElementById('bk-rc').value = vals[2];
+  }));
+  resetBankerT0();
+
+  // ============ TAB 4: DEADLOCK DETECTION ============
+  function renderDetect(withDeadlock) {
+    document.getElementById('dt-ok').className = !withDeadlock ? 'btn primary' : 'btn';
+    document.getElementById('dt-bad').className = withDeadlock ? 'btn primary' : 'btn';
+
+    const procs = [
+      { name: 'P0', alloc: [0,1,0], req: [0,0,0] },
+      { name: 'P1', alloc: [2,0,0], req: [2,0,2] },
+      { name: 'P2', alloc: [3,0,3], req: withDeadlock ? [0,0,1] : [0,0,0] },
+      { name: 'P3', alloc: [2,1,1], req: [1,0,0] },
+      { name: 'P4', alloc: [0,0,2], req: [0,0,2] }
+    ];
+    const work = [0, 0, 0];
+    const finish = procs.map(p => p.alloc.every(v => v === 0));
+    const logs = [`初始 Work = Available = (0, 0, 0)（所有进程 Alloc 均非零，故 Finish 全置 false）。`];
+    let progress = true;
+    while (progress) {
+      progress = false;
+      for (let i = 0; i < procs.length; i++) {
+        if (finish[i]) continue;
+        if (procs[i].req.every((r, j) => r <= work[j])) {
+          const before = [...work];
+          for (let j = 0; j < 3; j++) work[j] += procs[i].alloc[j];
+          finish[i] = true;
+          logs.push(`找到 ${procs[i].name}：Request(${procs[i].req.join(',')}) ≤ Work(${before.join(',')}) → 回收 Alloc(${procs[i].alloc.join(',')}) → Work=(${work.join(',')})`);
+          progress = true;
+        }
+      }
+    }
+    const deadList = procs.filter((_, i) => !finish[i]).map(p => p.name);
+    if (deadList.length === 0) {
+      logs.push('<span class="text-ok">检测结论：所有 Finish == true，系统当前无死锁！</span>');
+    } else {
+      logs.push(`<span class="text-err">检测结论：Work=(${work.join(',')}) 无法满足剩余任何进程！死锁进程集合 = {${deadList.join(', ')}}</span>`);
+    }
+
+    document.getElementById('dt-tbody').innerHTML = procs.map((p, i) =>
+      `<tr>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.alloc.join(' ')}</td>
+        <td>${p.req.join(' ')}</td>
+        <td class="${finish[i] ? 'text-ok' : 'text-err'}">${finish[i] ? 'true' : 'false (死锁)'}</td>
+      </tr>`
+    ).join('');
+    document.getElementById('dt-trace').innerHTML = logs.map(l => `<div>• ${l}</div>`).join('');
+  }
+  document.getElementById('dt-ok').addEventListener('click', () => renderDetect(false));
+  document.getElementById('dt-bad').addEventListener('click', () => renderDetect(true));
+  renderDetect(false);
+</script>
+</body>
+</html>

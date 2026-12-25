@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 5 章 存储器管理 · 交互式机制演示</title>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --muted-foreground: #475569;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #1e293b;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px 24px;
+      font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      background: var(--background);
+      color: var(--foreground);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1152px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .header-card {
+      background: #1e293b;
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-card h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    .header-card p { margin: 4px 0 0; font-size: 12px; color: #cbd5e1; }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid #475569;
+      background: #334155;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .tab-panel { display: flex; flex-direction: column; gap: 16px; }
+    .hidden { display: none !important; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    .section-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .section-head p { margin: 2px 0 0; font-size: 12px; color: var(--muted-foreground); }
+    .btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--foreground);
+      cursor: pointer;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--border);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .flex-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .radio-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      font-size: 12px;
+    }
+    .input-box {
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .w-16 { width: 64px; }
+    .w-24 { width: 96px; }
+    .mem-bar {
+      width: 100%;
+      height: 88px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      display: flex;
+      overflow: hidden;
+    }
+    .mem-seg {
+      height: 100%;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+      text-align: center;
+      user-select: none;
+      overflow: hidden;
+      font-size: 12px;
+    }
+    .mem-seg:last-child { border-right: none; }
+    .seg-free { background: var(--content); color: var(--muted-foreground); }
+    .seg-os { background: var(--secondary); color: var(--secondary-foreground); }
+    .seg-used { background: var(--primary); color: var(--primary-foreground); cursor: pointer; }
+    .seg-used:hover { opacity: 0.88; }
+    .seg-moved { background: #fef3c7; color: #92400e; font-weight: 700; }
+    .sub-box {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .sub-title { font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+    .muted { color: var(--muted-foreground); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .text-err { color: var(--error); font-weight: 600; }
+    .text-ok { color: var(--success); font-weight: 600; }
+    .text-warn { color: var(--warning); font-weight: 600; }
+    .text-pri { color: var(--primary); font-weight: 600; }
+    table { width: 100%; font-size: 12px; text-align: left; border-collapse: collapse; }
+    th, td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--card-border); }
+    th { color: var(--muted-foreground); font-weight: 600; }
+    tr.row-hl { background: var(--primary); color: var(--primary-foreground); }
+    tr.row-hl td { border-bottom-color: var(--primary); }
+    .log-box { max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .step-card {
+      background: var(--content);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .step-active {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22);
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); }
+    .label-col { display: flex; flex-direction: column; gap: 6px; }
+    .bold { font-weight: 700; }
+    .truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header-card">
+      <div>
+        <h1>第 5 章《存储器管理》交互式原理演示</h1>
+        <p>配合期末考纲与第 5 章核心机制整理 · 支持动态操作与分步推演</p>
+      </div>
+      <nav class="nav-tabs" role="tablist" aria-label="演示模块切换">
+        <button class="tab-btn" data-tab="dyn" aria-selected="true">1. 动态分区与回收</button>
+        <button class="tab-btn" data-tab="compact" aria-selected="false">2. 紧凑与伙伴系统</button>
+        <button class="tab-btn" data-tab="paging" aria-selected="false">3. 分页 / TLB / EAT</button>
+        <button class="tab-btn" data-tab="segment" aria-selected="false">4. 分段与段页式</button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: Dynamic Partitioning -->
+    <section id="panel-dyn" class="tab-panel">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>动态分区分配与回收合并模拟器（总用户空间 1024 KB）</h2>
+            <p>选择分配策略后发起请求；点击任意已分配进程块可释放内存并观察“回收四种合并情况”。</p>
+          </div>
+          <button id="dyn-reset" class="btn btn-secondary">重置初始内存</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="label-col">
+            <div class="muted bold" style="font-size:12px;">分配算法</div>
+            <div class="flex-row" id="dyn-algo-group">
+              <label class="radio-pill"><input type="radio" name="dyn-algo" value="FF" checked /> 首次适应 (FF)</label>
+              <label class="radio-pill"><input type="radio" name="dyn-algo" value="NF" /> 循环首次适应 (NF)</label>
+              <label class="radio-pill"><input type="radio" name="dyn-algo" value="BF" /> 最佳适应 (BF)</label>
+              <label class="radio-pill"><input type="radio" name="dyn-algo" value="WF" /> 最坏适应 (WF)</label>
+            </div>
+          </div>
+
+          <div class="label-col">
+            <div class="muted bold" style="font-size:12px;">分配新进程（最小碎片阈值 size = 4 KB）</div>
+            <div class="flex-row">
+              <input id="dyn-req-size" type="number" min="1" max="1024" value="110" class="input-box w-24" />
+              <span class="muted" style="font-size:12px;">KB</span>
+              <button id="dyn-alloc-btn" class="btn btn-primary">执行分配</button>
+              <button class="btn dyn-preset" data-size="50">请求 50K</button>
+              <button class="btn dyn-preset" data-size="150">请求 150K</button>
+              <button class="btn dyn-preset" data-size="300">请求 300K</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="label-col">
+          <div class="flex-between muted" style="font-size:12px;">
+            <span>内存地址条（0 KB → 1024 KB，点击蓝色进程块可释放）</span>
+            <span id="dyn-stats" class="mono"></span>
+          </div>
+          <div id="dyn-bar" class="mem-bar"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="sub-box">
+            <div class="sub-title">当前空闲分区表（按当前策略顺序 / 地址）</div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>序号</th><th>始址 (KB)</th><th>大小 (KB)</th><th>备注</th></tr>
+                </thead>
+                <tbody id="dyn-free-table" class="mono"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="sub-box">
+            <div class="sub-title">分配 / 回收推演日志</div>
+            <div id="dyn-log" class="log-box mono"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Compaction & Buddy System -->
+    <section id="panel-compact" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>紧凑（Compaction / 拼接）示例</h2>
+            <p>原内存有 400K、300K、200K 三块分散空闲区（共 900K）。切换不同移动策略，比较搬移数据的开销。</p>
+          </div>
+          <div class="flex-row" id="compact-btns">
+            <button class="btn btn-primary compact-mode" data-mode="orig">初始分布</button>
+            <button class="btn compact-mode" data-mode="m600">方案1：全上移 (移 600K)</button>
+            <button class="btn compact-mode" data-mode="m400">方案2：P4 填中洞 (移 400K)</button>
+            <button class="btn compact-mode" data-mode="m200">方案3：P3 移到底 (仅移 200K)</button>
+          </div>
+        </div>
+        <div id="compact-bar" class="mem-bar" style="height:76px;"></div>
+        <div id="compact-desc" class="sub-box muted"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>伙伴系统（Buddy System）分裂与合并演示（总容量 256 KB）</h2>
+            <p>请求大小 n 会向上取整到 2<sup>i</sup>（2<sup>i-1</sup> &lt; n ≤ 2<sup>i</sup>）；点击已分配块可释放，若伙伴块同样空闲且大小相等则自动递归合并。</p>
+          </div>
+          <button id="buddy-reset" class="btn btn-secondary">重置为 256K 整块</button>
+        </div>
+        <div class="flex-row">
+          <span class="muted" style="font-size:12px;">发起分配请求：</span>
+          <button class="btn btn-primary buddy-req" data-req="20">请求 20 KB (取 32K)</button>
+          <button class="btn buddy-req" data-req="50">请求 50 KB (取 64K)</button>
+          <button class="btn buddy-req" data-req="100">请求 100 KB (取 128K)</button>
+          <button class="btn buddy-req" data-req="12">请求 12 KB (取 16K)</button>
+        </div>
+        <div id="buddy-bar" class="mem-bar" style="height:76px;"></div>
+        <div id="buddy-log" class="sub-box log-box mono muted"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Paging / TLB / EAT -->
+    <section id="panel-paging" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>分页地址变换与快表（TLB）查找演示</h2>
+            <p>默认载入示例：页面大小 1KB (1024B)，逻辑地址 A = 5168 B → P = 5, d = 48。</p>
+          </div>
+          <div class="flex-row">
+            <label class="flex-row" style="font-size:12px;">
+              页面大小 L:
+              <select id="pg-size" class="input-box">
+                <option value="1024" selected>1 KB (1024 B)</option>
+                <option value="4096">4 KB (4096 B)</option>
+              </select>
+            </label>
+            <label class="flex-row" style="font-size:12px;">
+              逻辑地址 A:
+              <input id="pg-addr" type="number" min="0" value="5168" class="input-box w-24" />
+            </label>
+            <button id="pg-run" class="btn btn-primary">逐步变换</button>
+            <button class="btn pg-preset" data-l="1024" data-a="2050">TLB命中示例(2050)</button>
+            <button class="btn pg-preset" data-l="1024" data-a="5168">未命中示例(5168)</button>
+            <button class="btn pg-preset" data-l="1024" data-a="9500">越界示例(9500)</button>
+          </div>
+        </div>
+
+        <div class="grid-4" id="pg-steps">
+          <div id="pg-s1" class="step-card">
+            <div class="muted bold">① 拆解逻辑地址</div>
+            <div id="pg-s1-body" class="mono"></div>
+          </div>
+          <div id="pg-s2" class="step-card">
+            <div class="muted bold">② 越界检查 (PTR 长度=8)</div>
+            <div id="pg-s2-body" class="mono"></div>
+          </div>
+          <div id="pg-s3" class="step-card">
+            <div class="muted bold">③ 查快表 / 主存页表</div>
+            <div id="pg-s3-body" class="mono"></div>
+          </div>
+          <div id="pg-s4" class="step-card">
+            <div class="muted bold">④ 拼接物理地址</div>
+            <div id="pg-s4-body" class="mono"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="sub-box">
+            <div class="sub-title">快表 TLB（高速联想寄存器，当前缓存 3 项）</div>
+            <table class="mono">
+              <thead><tr><th>页号 P</th><th>物理块号 b</th></tr></thead>
+              <tbody id="pg-tlb-body"></tbody>
+            </table>
+          </div>
+          <div class="sub-box">
+            <div class="sub-title">主存页表（PTR：始址 2000，长度 8 页，P ∈ [0, 7]）</div>
+            <table class="mono">
+              <thead><tr><th>页号 P</th><th>物理块号 b</th></tr></thead>
+              <tbody id="pg-pt-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>有效访问时间（EAT）交互计算器</h2>
+            <p>公式：基本分页 EAT = 2t；引入快表（先查快表口径）EAT = λ·a + (t + λ)(1 - a) + t = λ + (2 - a)t</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <label class="sub-box label-col">
+            <div class="flex-between"><span>快表查询时间 λ (ns)</span><span id="eat-lam-val" class="mono bold">20 ns</span></div>
+            <input id="eat-lam" type="range" min="5" max="50" value="20" />
+          </label>
+          <label class="sub-box label-col">
+            <div class="flex-between"><span>内存访问时间 t (ns)</span><span id="eat-t-val" class="mono bold">100 ns</span></div>
+            <input id="eat-t" type="range" min="40" max="300" step="10" value="100" />
+          </label>
+          <label class="sub-box label-col">
+            <div class="flex-between"><span>快表命中率 a (%)</span><span id="eat-a-val" class="mono bold">90%</span></div>
+            <input id="eat-a" type="range" min="50" max="99" value="90" />
+          </label>
+        </div>
+        <div id="eat-result" class="sub-box mono" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Segmentation & Segmented Paging -->
+    <section id="panel-segment" class="tab-panel hidden">
+      <div class="card">
+        <div class="section-head">
+          <div>
+            <h2>分段 &amp; 段页式地址变换对比演示</h2>
+            <p>分段模式默认载入示例：(S=2, d=100)，基址 8K = 8192 B → 8292 B。</p>
+          </div>
+          <div class="flex-row">
+            <button id="seg-mode-seg" class="btn btn-primary">分段式 (两次越界检查)</button>
+            <button id="seg-mode-sp" class="btn">段页式 (三次访存)</button>
+          </div>
+        </div>
+
+        <div id="seg-subpanel" class="label-col" style="gap:14px;">
+          <div class="flex-row" style="font-size:12px;">
+            <label class="flex-row">段号 S: <input id="seg-s" type="number" min="0" max="9" value="2" class="input-box w-16" /></label>
+            <label class="flex-row">段内地址 d (B): <input id="seg-d" type="number" min="0" max="2000" value="100" class="input-box w-24" /></label>
+            <button id="seg-run" class="btn btn-primary">计算物理地址</button>
+            <button class="btn seg-preset" data-s="2" data-d="100">教材示例(2,100)</button>
+            <button class="btn seg-preset" data-s="2" data-d="600">段内越界(2,600)</button>
+            <button class="btn seg-preset" data-s="5" data-d="50">段号越界(5,50)</button>
+          </div>
+          <div class="grid-2">
+            <div class="sub-box">
+              <div class="sub-title">示例段表（段表长度 TL = 4）</div>
+              <table class="mono">
+                <thead><tr><th>段号</th><th>段长 (B)</th><th>基址</th></tr></thead>
+                <tbody id="seg-table-body"></tbody>
+              </table>
+            </div>
+            <div id="seg-trace" class="sub-box mono" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+        </div>
+
+        <div id="sp-subpanel" class="label-col hidden" style="gap:14px;">
+          <div class="flex-row" style="font-size:12px;">
+            <label class="flex-row">段号 S: <input id="sp-s" type="number" min="0" max="5" value="1" class="input-box w-16" /></label>
+            <label class="flex-row">段内页号 P: <input id="sp-p" type="number" min="0" max="5" value="2" class="input-box w-16" /></label>
+            <label class="flex-row">页内偏移 W (页面=4KB): <input id="sp-w" type="number" min="0" max="4095" value="256" class="input-box w-24" /></label>
+            <button id="sp-run" class="btn btn-primary">演示三次访存</button>
+          </div>
+          <div id="sp-trace" class="sub-box mono" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Tab switching
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const panels = {
+      dyn: document.getElementById('panel-dyn'),
+      compact: document.getElementById('panel-compact'),
+      paging: document.getElementById('panel-paging'),
+      segment: document.getElementById('panel-segment')
+    };
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+        Object.entries(panels).forEach(([k, el]) => el.classList.toggle('hidden', k !== btn.dataset.tab));
+      });
+    });
+
+    // ============ TAB 1: DYNAMIC PARTITIONING ============
+    const MIN_FRAG = 4;
+    let dynBlocks = [];
+    let dynNextPid = 4;
+    let dynLastFreeStart = 0;
+
+    function resetDyn() {
+      dynBlocks = [
+        { start: 0, size: 100, status: 'os', label: 'OS' },
+        { start: 100, size: 120, status: 'free', label: '空闲' },
+        { start: 220, size: 80, status: 'used', label: 'P1' },
+        { start: 300, size: 180, status: 'free', label: '空闲' },
+        { start: 480, size: 60, status: 'used', label: 'P2' },
+        { start: 540, size: 60, status: 'free', label: '空闲' },
+        { start: 600, size: 100, status: 'used', label: 'P3' },
+        { start: 700, size: 324, status: 'free', label: '空闲' }
+      ];
+      dynNextPid = 4;
+      dynLastFreeStart = 0;
+      document.getElementById('dyn-log').innerHTML = '<div class="muted">已初始化 1024 KB 内存（含 4 块空闲区：120K, 180K, 60K, 324K）。</div>';
+      renderDyn();
+    }
+
+    function addDynLog(msg, tone = 'normal') {
+      const log = document.getElementById('dyn-log');
+      const div = document.createElement('div');
+      div.className = tone === 'err' ? 'text-err' : tone === 'ok' ? 'text-ok' : '';
+      div.textContent = msg;
+      log.prepend(div);
+    }
+
+    function getAlgo() {
+      return document.querySelector('input[name="dyn-algo"]:checked').value;
+    }
+
+    function renderDyn() {
+      const bar = document.getElementById('dyn-bar');
+      bar.innerHTML = '';
+      const totalFree = dynBlocks.filter(b => b.status === 'free').reduce((s, b) => s + b.size, 0);
+      const maxFree = Math.max(0, ...dynBlocks.filter(b => b.status === 'free').map(b => b.size));
+      document.getElementById('dyn-stats').textContent = `总空闲: ${totalFree} KB | 最大连续空闲块: ${maxFree} KB`;
+
+      dynBlocks.forEach((b, idx) => {
+        const el = document.createElement('div');
+        el.style.width = ((b.size / 1024) * 100) + '%';
+        let cls = 'seg-free';
+        if (b.status === 'os') cls = 'seg-os';
+        else if (b.status === 'used') cls = 'seg-used';
+        el.className = `mem-seg ${cls}`;
+        el.title = `${b.label} | 始址 ${b.start}K | 大小 ${b.size}K${b.status === 'used' ? '（点击释放）' : ''}`;
+        el.innerHTML = `<span class="bold truncate">${b.label}</span><span class="mono" style="opacity:0.85;">${b.size}K</span>`;
+        if (b.status === 'used') {
+          el.addEventListener('click', () => freeDynBlock(idx));
+        }
+        bar.appendChild(el);
+      });
+
+      const algo = getAlgo();
+      let frees = dynBlocks.filter(b => b.status === 'free');
+      if (algo === 'BF') frees = [...frees].sort((a, b) => a.size - b.size || a.start - b.start);
+      else if (algo === 'WF') frees = [...frees].sort((a, b) => b.size - a.size || a.start - b.start);
+
+      let nfIdx = -1;
+      if (algo === 'NF' && frees.length > 0) {
+        nfIdx = frees.findIndex(x => x.start >= dynLastFreeStart);
+        if (nfIdx === -1) nfIdx = 0; // 回绕到第一个空闲分区
+      }
+
+      const tbody = document.getElementById('dyn-free-table');
+      tbody.innerHTML = frees.map((f, i) => {
+        const note = (algo === 'NF' && i === nfIdx) ? '← NF 下次搜索起点' : '';
+        return `<tr><td>${i + 1}</td><td>${f.start}</td><td>${f.size}</td><td class="text-pri">${note}</td></tr>`;
+      }).join('');
+    }
+
+    function allocDyn(rawReq) {
+      const req = Number(rawReq);
+      if (!Number.isInteger(req) || req <= 0 || req > 1024) {
+        addDynLog(`请求无效（${rawReq}）：请输入 1～1024 之间的正整数（KB）。`, 'err');
+        return;
+      }
+      const algo = getAlgo();
+      let candidateIdx = -1;
+      const freeIndices = dynBlocks.map((b, i) => b.status === 'free' ? i : -1).filter(i => i !== -1);
+
+      if (algo === 'FF') {
+        candidateIdx = freeIndices.find(i => dynBlocks[i].size >= req) ?? -1;
+      } else if (algo === 'NF') {
+        const ordered = [
+          ...freeIndices.filter(i => dynBlocks[i].start >= dynLastFreeStart),
+          ...freeIndices.filter(i => dynBlocks[i].start < dynLastFreeStart)
+        ];
+        candidateIdx = ordered.find(i => dynBlocks[i].size >= req) ?? -1;
+      } else if (algo === 'BF') {
+        const fit = freeIndices.filter(i => dynBlocks[i].size >= req).sort((a, b) => dynBlocks[a].size - dynBlocks[b].size);
+        candidateIdx = fit[0] ?? -1;
+      } else if (algo === 'WF') {
+        const fit = freeIndices.filter(i => dynBlocks[i].size >= req).sort((a, b) => dynBlocks[b].size - dynBlocks[a].size);
+        candidateIdx = fit[0] ?? -1;
+      }
+
+      if (candidateIdx === -1) {
+        const sumFree = freeIndices.reduce((s, i) => s + dynBlocks[i].size, 0);
+        if (sumFree >= req) {
+          addDynLog(`[${algo}] 请求 ${req}K 失败：无单个 ≥${req}K 的连续区，尽管空闲总和为 ${sumFree}K（外部碎片问题！需紧凑）。`, 'err');
+        } else {
+          addDynLog(`[${algo}] 请求 ${req}K 失败：总空闲仅 ${sumFree}K。`, 'err');
+        }
+        return;
+      }
+
+      const target = dynBlocks[candidateIdx];
+      const pname = `P${dynNextPid++}`;
+      const rem = target.size - req;
+      if (rem <= MIN_FRAG) {
+        target.status = 'used';
+        target.label = pname;
+        dynLastFreeStart = target.start + target.size;
+        addDynLog(`[${algo}] 为 ${pname}(${req}K) 整块分配始址 ${target.start}K (原 ${target.size}K, 剩余 ${rem}K ≤ ${MIN_FRAG}K 不再切割)。`, 'ok');
+      } else {
+        const usedPart = { start: target.start, size: req, status: 'used', label: pname };
+        const freePart = { start: target.start + req, size: rem, status: 'free', label: '空闲' };
+        dynBlocks.splice(candidateIdx, 1, usedPart, freePart);
+        dynLastFreeStart = freePart.start;
+        addDynLog(`[${algo}] 从始址 ${usedPart.start}K(${target.size}K) 切出 ${req}K 给 ${pname}，剩余 ${rem}K 空闲(始址 ${freePart.start}K)。`, 'ok');
+      }
+      renderDyn();
+    }
+
+    function freeDynBlock(idx) {
+      const b = dynBlocks[idx];
+      if (!b || b.status !== 'used') return;
+      const pname = b.label;
+      const psize = b.size;
+      const prevFree = idx > 0 && dynBlocks[idx - 1].status === 'free';
+      const nextFree = idx < dynBlocks.length - 1 && dynBlocks[idx + 1].status === 'free';
+      b.status = 'free';
+      b.label = '空闲';
+
+      let caseMsg = '';
+      if (prevFree && nextFree) {
+        dynBlocks[idx - 1].size += b.size + dynBlocks[idx + 1].size;
+        dynBlocks.splice(idx, 2);
+        caseMsg = '情况3：同时与前邻 F1 和后邻 F2 合并，表目数减 1！';
+      } else if (prevFree) {
+        dynBlocks[idx - 1].size += b.size;
+        dynBlocks.splice(idx, 1);
+        caseMsg = '情况1：仅与前邻 F1 合并（修改 F1 大小）。';
+      } else if (nextFree) {
+        b.size += dynBlocks[idx + 1].size;
+        dynBlocks.splice(idx + 1, 1);
+        caseMsg = '情况2：仅与后邻 F2 合并（始址为回收区始址）。';
+      } else {
+        caseMsg = '情况4：前后均非空闲，单独成一新空闲表目。';
+      }
+      addDynLog(`释放 ${pname}(${psize}K) → ${caseMsg}`, 'ok');
+      renderDyn();
+    }
+
+    document.getElementById('dyn-alloc-btn').addEventListener('click', () => {
+      const val = document.getElementById('dyn-req-size').value.trim();
+      allocDyn(val === '' ? NaN : Number(val));
+    });
+    document.querySelectorAll('.dyn-preset').forEach(btn => btn.addEventListener('click', () => {
+      document.getElementById('dyn-req-size').value = btn.dataset.size;
+      allocDyn(Number(btn.dataset.size));
+    }));
+    document.getElementById('dyn-reset').addEventListener('click', resetDyn);
+    document.querySelectorAll('input[name="dyn-algo"]').forEach(r => r.addEventListener('change', renderDyn));
+    resetDyn();
+
+    // ============ TAB 2: COMPACTION & BUDDY ============
+    const compactData = {
+      orig: {
+        desc: '初始状态：P1(200K)、P2(100K)、P3(200K)、P4(400K) 之间夹杂 400K + 300K + 200K = 900K 不连续空闲区，无法装入大于 400K 的作业。',
+        blocks: [
+          { label: 'OS', size: 300, kind: 'os' },
+          { label: 'P1', size: 200, kind: 'used' },
+          { label: 'P2', size: 100, kind: 'used' },
+          { label: '空闲 400K', size: 400, kind: 'free' },
+          { label: 'P3', size: 200, kind: 'used' },
+          { label: '空闲 300K', size: 300, kind: 'free' },
+          { label: 'P4', size: 400, kind: 'used' },
+          { label: '空闲 200K', size: 200, kind: 'free' }
+        ]
+      },
+      m600: {
+        desc: '方案1（移动 600K）：将 P3(200K) 和 P4(400K) 全部向低地址挪动，在底部汇成连续 900K 空闲区，但共需搬移 600K 数据并修改两个进程的基址。',
+        blocks: [
+          { label: 'OS', size: 300, kind: 'os' },
+          { label: 'P1', size: 200, kind: 'used' },
+          { label: 'P2', size: 100, kind: 'used' },
+          { label: 'P3 (移)', size: 200, kind: 'moved' },
+          { label: 'P4 (移)', size: 400, kind: 'moved' },
+          { label: '连续空闲 900K', size: 900, kind: 'free' }
+        ]
+      },
+      m400: {
+        desc: '方案2（移动 400K）：只需把 P4(400K) 搬进上方 400K 空洞，下面 300K + 400K + 200K 自然拼成连续 900K（P3 若移到 1000K 处无需再动），总移动量降为 400K。',
+        blocks: [
+          { label: 'OS', size: 300, kind: 'os' },
+          { label: 'P1', size: 200, kind: 'used' },
+          { label: 'P2', size: 100, kind: 'used' },
+          { label: 'P4 (移)', size: 400, kind: 'moved' },
+          { label: 'P3', size: 200, kind: 'used' },
+          { label: '连续空闲 900K', size: 900, kind: 'free' }
+        ]
+      },
+      m200: {
+        desc: '方案3（最优，仅移动 200K）：只需把体积最小的 P3(200K) 移入底部的 200K 空洞，中间 400K + 200K + 300K 自动合为连续 900K！',
+        blocks: [
+          { label: 'OS', size: 300, kind: 'os' },
+          { label: 'P1', size: 200, kind: 'used' },
+          { label: 'P2', size: 100, kind: 'used' },
+          { label: '连续空闲 900K', size: 900, kind: 'free' },
+          { label: 'P4', size: 400, kind: 'used' },
+          { label: 'P3 (移)', size: 200, kind: 'moved' }
+        ]
+      }
+    };
+
+    function renderCompact(mode) {
+      document.querySelectorAll('.compact-mode').forEach(b => {
+        b.className = b.dataset.mode === mode ? 'btn btn-primary compact-mode' : 'btn compact-mode';
+      });
+      const data = compactData[mode];
+      const bar = document.getElementById('compact-bar');
+      bar.innerHTML = data.blocks.map(b => {
+        const w = (b.size / 2100) * 100;
+        let cls = 'seg-free';
+        if (b.kind === 'os') cls = 'seg-os';
+        else if (b.kind === 'used') cls = 'seg-used';
+        else if (b.kind === 'moved') cls = 'seg-moved';
+        return `<div style="width:${w}%" class="mem-seg ${cls}"><span>${b.label}</span><span class="mono" style="opacity:0.85;">${b.size}K</span></div>`;
+      }).join('');
+      document.getElementById('compact-desc').textContent = data.desc;
+    }
+    document.querySelectorAll('.compact-mode').forEach(b => b.addEventListener('click', () => renderCompact(b.dataset.mode)));
+    renderCompact('orig');
+
+    // Buddy system
+    let buddyBlocks = [];
+    let buddyId = 1;
+    function resetBuddy() {
+      buddyBlocks = [{ start: 0, size: 256, status: 'free', label: '空闲 256K' }];
+      buddyId = 1;
+      document.getElementById('buddy-log').innerHTML = '<div>已重置为整块 256 KB 空闲区。</div>';
+      renderBuddy();
+    }
+    function logBuddy(msg) {
+      const d = document.createElement('div');
+      d.textContent = msg;
+      document.getElementById('buddy-log').prepend(d);
+    }
+    function renderBuddy() {
+      const bar = document.getElementById('buddy-bar');
+      bar.innerHTML = '';
+      buddyBlocks.forEach((b, idx) => {
+        const el = document.createElement('div');
+        el.style.width = ((b.size / 256) * 100) + '%';
+        const cls = b.status === 'used' ? 'seg-used' : 'seg-free';
+        el.className = `mem-seg ${cls}`;
+        el.innerHTML = `<span class="bold truncate">${b.label}</span><span class="mono">${b.size}K</span>`;
+        if (b.status === 'used') el.addEventListener('click', () => freeBuddy(idx));
+        bar.appendChild(el);
+      });
+    }
+    function reqBuddy(n) {
+      let targetSize = 16;
+      while (targetSize < n) targetSize *= 2;
+      let idx = -1;
+      let bestSize = Infinity;
+      buddyBlocks.forEach((b, i) => {
+        if (b.status === 'free' && b.size >= targetSize && b.size < bestSize) {
+          bestSize = b.size;
+          idx = i;
+        }
+      });
+      if (idx === -1) {
+        logBuddy(`请求 ${n}K (需 ${targetSize}K) 失败：无足够大的 2 的幂空闲块。`);
+        return;
+      }
+      while (buddyBlocks[idx].size > targetSize) {
+        const cur = buddyBlocks[idx];
+        const half = cur.size / 2;
+        buddyBlocks.splice(idx, 1,
+          { start: cur.start, size: half, status: 'free', label: `空闲 ${half}K` },
+          { start: cur.start + half, size: half, status: 'free', label: `空闲 ${half}K` }
+        );
+      }
+      buddyBlocks[idx].status = 'used';
+      buddyBlocks[idx].label = `作业${buddyId++}(${n}K)`;
+      logBuddy(`请求 ${n}K → 向上取整至 ${targetSize}K，在始址 ${buddyBlocks[idx].start}K 分配成功（原块逐级二分）。`);
+      renderBuddy();
+    }
+    function freeBuddy(idx) {
+      const cur = buddyBlocks[idx];
+      const lbl = cur.label;
+      cur.status = 'free';
+      cur.label = `空闲 ${cur.size}K`;
+      let merged = 0;
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let i = 0; i < buddyBlocks.length - 1; i++) {
+          const a = buddyBlocks[i], b = buddyBlocks[i + 1];
+          if (a.status === 'free' && b.status === 'free' && a.size === b.size && (a.start % (2 * a.size) === 0)) {
+            buddyBlocks.splice(i, 2, { start: a.start, size: a.size * 2, status: 'free', label: `空闲 ${a.size * 2}K` });
+            merged++;
+            changed = true;
+            break;
+          }
+        }
+      }
+      logBuddy(`释放 ${lbl}${merged > 0 ? `，与空闲伙伴块递归合并了 ${merged} 次` : '，其伙伴块非空闲，暂不合并'}。`);
+      renderBuddy();
+    }
+    document.querySelectorAll('.buddy-req').forEach(b => b.addEventListener('click', () => reqBuddy(parseInt(b.dataset.req, 10))));
+    document.getElementById('buddy-reset').addEventListener('click', resetBuddy);
+    resetBuddy();
+
+    // ============ TAB 3: PAGING / TLB / EAT ============
+    const pageTable = [2, 3, 6, 8, 9, 14, 19, 25];
+    const tlbEntries = [{ p: 0, b: 2 }, { p: 2, b: 6 }, { p: 3, b: 8 }];
+
+    function runPaging() {
+      const L = parseInt(document.getElementById('pg-size').value, 10);
+      const rawA = document.getElementById('pg-addr').value.trim();
+      const A = rawA === '' ? NaN : Number(rawA);
+      ['pg-s1','pg-s2','pg-s3','pg-s4'].forEach(id => document.getElementById(id).classList.remove('step-active'));
+
+      if (!Number.isInteger(A) || A < 0) {
+        document.getElementById('pg-s1').classList.add('step-active');
+        document.getElementById('pg-s1-body').innerHTML = `<span class="text-err">输入无效：请输入 ≥ 0 的整数逻辑地址</span>`;
+        document.getElementById('pg-s2-body').textContent = '—';
+        document.getElementById('pg-s3-body').textContent = '—';
+        document.getElementById('pg-s4-body').textContent = '—';
+        return;
+      }
+      const P = Math.floor(A / L);
+      const d = A % L;
+
+      document.getElementById('pg-s1-body').innerHTML = `P = INT(${A} / ${L}) = <b>${P}</b><br>d = ${A} MOD ${L} = <b>${d}</b>`;
+
+      const tlbHit = tlbEntries.find(e => e.p === P);
+      document.getElementById('pg-tlb-body').innerHTML = tlbEntries.map(e =>
+        `<tr class="${e.p === P ? 'row-hl' : ''}"><td>${e.p}</td><td>${e.b}</td></tr>`
+      ).join('');
+      document.getElementById('pg-pt-body').innerHTML = pageTable.map((b, i) =>
+        `<tr class="${i === P && !tlbHit ? 'row-hl' : ''}"><td>${i}</td><td>${b}</td></tr>`
+      ).join('');
+
+      if (P >= pageTable.length) {
+        document.getElementById('pg-s2').classList.add('step-active');
+        document.getElementById('pg-s2-body').innerHTML = `<span class="text-err">越界中断！P=${P} ≥ 页表长度 ${pageTable.length}</span>`;
+        document.getElementById('pg-s3-body').textContent = '中止查找';
+        document.getElementById('pg-s4-body').textContent = '无有效物理地址';
+        return;
+      }
+
+      document.getElementById('pg-s2-body').innerHTML = `<span class="text-ok">合法 (0 ≤ ${P} &lt; ${pageTable.length})</span>`;
+      const b = pageTable[P];
+      if (tlbHit) {
+        document.getElementById('pg-s3').classList.add('step-active');
+        document.getElementById('pg-s3-body').innerHTML = `<span class="text-ok">TLB 命中！</span> 直接得块号 b=${b}（省去查主存页表，共 <b>1 次访存</b>）`;
+      } else {
+        document.getElementById('pg-s3').classList.add('step-active');
+        document.getElementById('pg-s3-body').innerHTML = `<span class="text-warn">TLB 未命中</span> → 查主存页表得 b=${b} 并回填 TLB（共 <b>2 次访存</b>）`;
+      }
+      const phys = b * L + d;
+      document.getElementById('pg-s4').classList.add('step-active');
+      document.getElementById('pg-s4-body').innerHTML = `物理地址 = ${b} × ${L} + ${d} = <b>${phys}</b>`;
+    }
+    document.getElementById('pg-run').addEventListener('click', runPaging);
+    document.querySelectorAll('.pg-preset').forEach(btn => btn.addEventListener('click', () => {
+      document.getElementById('pg-size').value = btn.dataset.l;
+      document.getElementById('pg-addr').value = btn.dataset.a;
+      runPaging();
+    }));
+    runPaging();
+
+    // EAT calculator
+    function updateEAT() {
+      const lam = parseFloat(document.getElementById('eat-lam').value);
+      const t = parseFloat(document.getElementById('eat-t').value);
+      const aPct = parseFloat(document.getElementById('eat-a').value);
+      const a = aPct / 100;
+      document.getElementById('eat-lam-val').textContent = `${lam} ns`;
+      document.getElementById('eat-t-val').textContent = `${t} ns`;
+      document.getElementById('eat-a-val').textContent = `${aPct}%`;
+
+      const noTlb = 2 * t;
+      const withTlb = lam * a + (t + lam) * (1 - a) + t;
+      const savedPct = ((noTlb - withTlb) / noTlb * 100).toFixed(1);
+      document.getElementById('eat-result').innerHTML =
+        `<div>无快表基本分页：2 × ${t} = <b>${noTlb.toFixed(1)} ns</b></div>` +
+        `<div>引入快表（先查快表口径）：${lam} × ${a.toFixed(2)} + (${t} + ${lam}) × ${(1 - a).toFixed(2)} + ${t} = <b>${withTlb.toFixed(1)} ns</b></div>` +
+        `<div class="text-ok">相比无快表减少耗时：${(noTlb - withTlb).toFixed(1)} ns（提速 ${savedPct}%）</div>`;
+    }
+    ['eat-lam', 'eat-t', 'eat-a'].forEach(id => document.getElementById(id).addEventListener('input', updateEAT));
+    updateEAT();
+
+    // ============ TAB 4: SEGMENTATION & SEGMENTED PAGING ============
+    const segTable = [
+      { s: 0, len: 1024, baseLabel: '6K (6144)', base: 6144 },
+      { s: 1, len: 600, baseLabel: '4K (4096)', base: 4096 },
+      { s: 2, len: 500, baseLabel: '8K (8192)', base: 8192 },
+      { s: 3, len: 200, baseLabel: '9200', base: 9200 }
+    ];
+    function runSeg() {
+      const rawS = document.getElementById('seg-s').value.trim();
+      const rawD = document.getElementById('seg-d').value.trim();
+      const s = rawS === '' ? NaN : Number(rawS);
+      const d = rawD === '' ? NaN : Number(rawD);
+
+      document.getElementById('seg-table-body').innerHTML = segTable.map(row =>
+        `<tr class="${row.s === s ? 'row-hl' : ''}"><td>${row.s}</td><td>${row.len}</td><td>${row.baseLabel}</td></tr>`
+      ).join('');
+      const trace = document.getElementById('seg-trace');
+
+      if (!Number.isInteger(s) || !Number.isInteger(d) || s < 0 || d < 0) {
+        trace.innerHTML = `<div class="text-err">输入无效：段号 S 与段内地址 d 必须为 ≥ 0 的整数。</div>`;
+        return;
+      }
+      if (s >= segTable.length) {
+        trace.innerHTML = `<div class="text-err">① 段号越界中断！</div><div>逻辑段号 S=${s} 超出段表长度 TL=${segTable.length}（合法范围 0..${segTable.length - 1}）。</div>`;
+        return;
+      }
+      const row = segTable[s];
+      if (d >= row.len) {
+        trace.innerHTML = `<div>① 段号合法：S=${s} &lt; TL=${segTable.length}（第1次访存查段表）</div>` +
+          `<div class="text-err">② 段内地址越界中断！</div><div>段内地址 d=${d} ≥ 该段段长 ${row.len}。</div>`;
+        return;
+      }
+      const phys = row.base + d;
+      trace.innerHTML =
+        `<div>① 段号检查：S=${s} &lt; TL=${segTable.length} → 合法</div>` +
+        `<div>② 查段表（第1次访存）：得段长=${row.len}，基址=${row.baseLabel}</div>` +
+        `<div>③ 段内检查：d=${d} &lt; ${row.len} → 合法</div>` +
+        `<div class="text-ok">④ 物理地址 = ${row.base} + ${d} = ${phys} B（第2次访存取指令/数据）</div>`;
+    }
+    document.getElementById('seg-run').addEventListener('click', runSeg);
+    document.querySelectorAll('.seg-preset').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('seg-s').value = b.dataset.s;
+      document.getElementById('seg-d').value = b.dataset.d;
+      runSeg();
+    }));
+    runSeg();
+
+    // Segmented Paging
+    const spSegTable = [
+      { s: 0, pages: [12, 15, 18, 21] },
+      { s: 1, pages: [7, 9, 14] },
+      { s: 2, pages: [3, 5, 11, 16] }
+    ];
+    function runSP() {
+      const rawS = document.getElementById('sp-s').value.trim();
+      const rawP = document.getElementById('sp-p').value.trim();
+      const rawW = document.getElementById('sp-w').value.trim();
+      const s = rawS === '' ? NaN : Number(rawS);
+      const p = rawP === '' ? NaN : Number(rawP);
+      const w = rawW === '' ? NaN : Number(rawW);
+      const trace = document.getElementById('sp-trace');
+
+      if (!Number.isInteger(s) || !Number.isInteger(p) || !Number.isInteger(w) || s < 0 || p < 0 || w < 0) {
+        trace.innerHTML = `<div class="text-err">输入无效：S、P、W 必须为 ≥ 0 的整数。</div>`;
+        return;
+      }
+      if (s >= spSegTable.length) {
+        trace.innerHTML = `<div class="text-err">越界中断：段号 S=${s} ≥ 段表长度 ${spSegTable.length}</div>`;
+        return;
+      }
+      const seg = spSegTable[s];
+      if (p >= seg.pages.length) {
+        trace.innerHTML = `<div>第1次访存：查段表 S=${s}，得该段页表长度=${seg.pages.length}</div>` +
+          `<div class="text-err">越界中断：段内页号 P=${p} ≥ 页表长度 ${seg.pages.length}</div>`;
+        return;
+      }
+      if (w >= 4096) {
+        trace.innerHTML = `<div class="text-err">偏移 W=${w} 超出 4KB 页面范围 [0, 4095]</div>`;
+        return;
+      }
+      const frame = seg.pages[p];
+      const phys = frame * 4096 + w;
+      trace.innerHTML =
+        `<div>① 检查段号 S=${s} &lt; 段表长度(${spSegTable.length}) → <b>第1次访存</b>：查段表，得到第 ${s} 段的页表始址与页表长度(${seg.pages.length})。</div>` +
+        `<div>② 检查页号 P=${p} &lt; 页表长度(${seg.pages.length}) → <b>第2次访存</b>：查该段页表第 ${p} 项，得到物理块号 <b>b = ${frame}</b>。</div>` +
+        `<div class="text-ok">③ 拼接物理地址 = ${frame} × 4096 + ${w} = ${phys} → <b>第3次访存</b>：读写实际内存单元！（无快表时共 3 次访存）</div>`;
+    }
+    document.getElementById('sp-run').addEventListener('click', runSP);
+    runSP();
+
+    const modeSegBtn = document.getElementById('seg-mode-seg');
+    const modeSpBtn = document.getElementById('seg-mode-sp');
+    modeSegBtn.addEventListener('click', () => {
+      document.getElementById('seg-subpanel').classList.remove('hidden');
+      document.getElementById('sp-subpanel').classList.add('hidden');
+      modeSegBtn.className = 'btn btn-primary';
+      modeSpBtn.className = 'btn';
+    });
+    modeSpBtn.addEventListener('click', () => {
+      document.getElementById('sp-subpanel').classList.remove('hidden');
+      document.getElementById('seg-subpanel').classList.add('hidden');
+      modeSpBtn.className = 'btn btn-primary';
+      modeSegBtn.className = 'btn';
+    });
+  </script>
+</body>
+</html>

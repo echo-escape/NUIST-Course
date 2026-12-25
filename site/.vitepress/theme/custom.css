@@ -1,0 +1,154 @@
+/* Inline and referenced SVG diagrams (never touch MathJax's mjx-container > svg) */
+.vp-doc :not(mjx-container) > svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 1rem auto;
+}
+
+.vp-doc img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+/* Keep MathJax inline/display formulas aligned cleanly */
+.vp-doc mjx-container {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.vp-doc mjx-container[display="true"] {
+  display: block;
+  margin: 1rem 0;
+  padding: 0.25rem 0;
+}
+
+.vp-doc mjx-container svg {
+  display: inline-block;
+  margin: 0;
+}
+
+/* Mermaid block container */
+.mermaid-block {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  overflow-x: auto;
+  background: var(--vp-c-bg-soft);
+}
+
+.mermaid-loading {
+  font-size: 0.875rem;
+  color: var(--vp-c-text-2);
+  text-align: center;
+  padding: 0.5rem;
+}
+
+.mermaid-fallback {
+  margin: 0;
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+}
+
+/* Responsive tables with readable scrolling on narrow screens */
+.vp-doc table {
+  display: block;
+  overflow-x: auto;
+  max-inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.vp-doc thead th {
+  position: sticky;
+  inset-block-start: 0;
+  background: var(--vp-c-bg-soft);
+}
+
+/* Print / Export PDF action button */
+.print-action-wrap {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+.print-action-btn {
+  width: 100%;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  background: var(--vp-c-bg-soft);
+  color: var(--vp-c-text-1);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.print-action-btn:hover {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-bg-elv);
+}
+
+/* Print stylesheet for clean browser Print -> Save as PDF */
+@media print {
+  @page {
+    margin: 14mm 12mm;
+  }
+
+  :root {
+    color-scheme: light;
+  }
+
+  .VPNav,
+  .VPSidebar,
+  .VPLocalNav,
+  .VPDocAside,
+  .VPDocFooter,
+  .VPFooter,
+  .print-action-wrap,
+  .header-anchor {
+    display: none !important;
+  }
+
+  .VPContent,
+  .VPDoc,
+  .VPDoc .container,
+  .VPDoc .content,
+  .VPDoc .content-container {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .vp-doc h1,
+  .vp-doc h2,
+  .vp-doc h3,
+  .vp-doc h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .vp-doc img,
+  .vp-doc :not(mjx-container) > svg,
+  .mermaid-block,
+  .vp-doc pre,
+  .vp-doc blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .vp-doc table {
+    display: table;
+    width: 100%;
+    overflow: visible;
+    font-size: 0.88em;
+  }
+
+  .vp-doc thead th {
+    position: static;
+  }
+}

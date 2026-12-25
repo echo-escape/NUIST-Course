@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 6 章 虚拟存储器 · 交互式机制演示</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --blue: #2563eb;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --soft-blue: #eff6ff;
+      --soft-red: #fef2f2;
+      --soft-green: #ecfdf5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans CJK SC", "Source Han Sans CN", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 18px 24px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 32px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .tab-btn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .panel.active { display: block; }
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      background: #f1f5f9;
+      border-radius: 8px;
+    }
+    label { font-size: 13px; font-weight: 600; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+    input[type="text"], input[type="number"], select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text);
+    }
+    button.btn {
+      padding: 7px 14px;
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    button.btn.secondary { background: #ffffff; color: var(--text); border-color: var(--border); }
+    button.btn:hover { opacity: 0.92; }
+    .preset-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .preset-row span { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .stat-box {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); }
+    .stat-box .val { font-size: 20px; font-weight: 700; color: var(--blue); margin-top: 2px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 12px; }
+    table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: center; }
+    th, td { border: 1px solid #e2e8f0; padding: 7px 8px; min-width: 46px; }
+    th { background: #f1f5f9; font-weight: 700; }
+    td.miss { background: var(--soft-red); color: var(--red); font-weight: 700; }
+    td.hit { background: var(--soft-green); color: var(--green); font-weight: 700; }
+    td.active-col, th.active-col { outline: 2px solid var(--blue); outline-offset: -2px; }
+    .err-msg { color: var(--red); font-size: 13px; font-weight: 600; margin: 6px 0; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+    .card-sub {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #f8fafc;
+    }
+    .card-sub h3 { margin: 0 0 10px; font-size: 16px; }
+    .ws-strip { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+    .ws-cell {
+      width: 38px; height: 38px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--border); border-radius: 6px;
+      background: #ffffff; font-weight: 700; font-size: 14px;
+    }
+    .ws-cell.in-win { background: var(--soft-blue); border-color: var(--blue); color: var(--blue); }
+    .ws-cell.cur { box-shadow: 0 0 0 2px var(--amber); }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; }
+    .bar-lbl { width: 90px; font-weight: 700; }
+    .bar-bg { flex: 1; background: #e2e8f0; border-radius: 6px; height: 24px; overflow: hidden; }
+    .bar-fill { height: 100%; display: flex; align-items: center; padding-left: 8px; color: #fff; font-weight: 700; font-size: 12px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>第 6 章 虚拟存储器 · 交互式机制演示</h1>
+  <p>页面置换实时推演（OPT / FIFO / LRU / Clock / 改进型 Clock） · Belady 异常对比 · 工作集窗口与 EAT 计算器</p>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('replace', this)">1. 页面置换模拟器</button>
+    <button class="tab-btn" onclick="switchTab('belady', this)">2. Belady 异常交互对比</button>
+    <button class="tab-btn" onclick="switchTab('wseat', this)">3. 工作集窗口与 EAT 计算器</button>
+  </div>
+
+  <!-- Tab 1: Page Replacement -->
+  <div id="tab-replace" class="panel active">
+    <div class="preset-row">
+      <span>经典预设：</span>
+      <button class="btn secondary" onclick="loadPreset('classic3')">经典对比 (3块·空)</button>
+      <button class="btn secondary" onclick="loadPreset('preload2')">预装初始页 (2块·预装1,2)</button>
+      <button class="btn secondary" onclick="loadPreset('pure3')">纯请求3块 (16次)</button>
+      <button class="btn secondary" onclick="loadPreset('four17')">4块长序列 (17次)</button>
+    </div>
+
+    <div class="controls">
+      <label>算法：
+        <select id="rep-alg" onchange="runReplace()">
+          <option value="OPT">OPT（最佳置换）</option>
+          <option value="FIFO">FIFO（先进先出）</option>
+          <option value="LRU" selected>LRU（最近最久未使用）</option>
+          <option value="CLOCK">简单 Clock（二次机会）</option>
+          <option value="ICLOCK">改进型 Clock (A, M)</option>
+        </select>
+      </label>
+      <label>物理块数：
+        <input id="rep-frames" type="number" min="1" max="8" value="3" style="width:64px;" onchange="runReplace()" />
+      </label>
+      <label>
+        <input id="rep-preload-chk" type="checkbox" onchange="runReplace()" />
+        预装初始页：
+      </label>
+      <input id="rep-preload-seq" type="text" value="1,2" style="width:110px;" placeholder="如 1,2" />
+      <label>访问序列（改进Clock可加 :w 表写）：
+        <input id="rep-seq" type="text" value="4,3,2,1,4,3,5,4,3,2,1,5" style="width:260px;" />
+      </label>
+      <button class="btn" onclick="runReplace()">开始推演</button>
+      <button class="btn secondary" onclick="stepPlay(-1)">上一步</button>
+      <button class="btn secondary" onclick="stepPlay(1)">下一步</button>
+      <button class="btn secondary" onclick="resetStep()">全部显示</button>
+    </div>
+    <div id="rep-err" class="err-msg"></div>
+
+    <div class="stat-grid">
+      <div class="stat-box"><div class="lbl">总访问次数</div><div class="val" id="st-total">0</div></div>
+      <div class="stat-box"><div class="lbl">缺页中断次数</div><div class="val" id="st-faults" style="color:var(--red);">0</div></div>
+      <div class="stat-box"><div class="lbl">缺页率</div><div class="val" id="st-rate">0%</div></div>
+      <div class="stat-box"><div class="lbl">页面置换次数</div><div class="val" id="st-repl" style="color:var(--amber);">0</div></div>
+      <div class="stat-box"><div class="lbl">淘汰序列</div><div class="val" id="st-evict" style="font-size:14px;color:var(--text);">-</div></div>
+    </div>
+
+    <div id="rep-table-wrap" class="table-wrap"></div>
+  </div>
+
+  <!-- Tab 2: Belady Anomaly -->
+  <div id="tab-belady" class="panel">
+    <div class="controls">
+      <label>测试序列：
+        <input id="bel-seq" type="text" value="1,2,3,4,1,2,5,1,2,3,4,5" style="width:280px;" />
+      </label>
+      <button class="btn" onclick="runBelady()">对比 1–6 个物理块</button>
+      <button class="btn secondary" onclick="resetBelady()">恢复 Belady 经典序列</button>
+    </div>
+    <div id="bel-err" class="err-msg"></div>
+    <p id="bel-summary" style="font-size:14px;margin:8px 0 14px;"></p>
+    <div id="bel-bars"></div>
+    <div id="bel-table-wrap" class="table-wrap"></div>
+  </div>
+
+  <!-- Tab 3: Working Set & EAT -->
+  <div id="tab-wseat" class="panel">
+    <div class="two-col">
+      <div class="card-sub">
+        <h3>工作集窗口 W(t, Δ) 滑块推演</h3>
+        <div class="controls" style="background:#fff;border:1px solid var(--border);">
+          <label style="width:100%;">序列：
+            <input id="ws-seq" type="text" value="2,6,1,5,7,7,7,3,3,4" style="flex:1;" onchange="renderWS()" />
+          </label>
+          <label>窗口尺寸 Δ = <span id="ws-delta-val">5</span>
+            <input id="ws-delta" type="range" min="1" max="10" value="5" oninput="renderWS()" />
+          </label>
+          <label>时刻 t = <span id="ws-t-val">6</span>
+            <input id="ws-t" type="range" min="1" max="10" value="6" oninput="renderWS()" />
+          </label>
+        </div>
+        <div id="ws-err" class="err-msg"></div>
+        <div id="ws-strip" class="ws-strip"></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="lbl">工作集 W(t, Δ)</div><div class="val" id="ws-set" style="font-size:16px;">-</div></div>
+          <div class="stat-box"><div class="lbl">工作集大小 |W|</div><div class="val" id="ws-size">0</div></div>
+        </div>
+      </div>
+
+      <div class="card-sub">
+        <h3>请求分页有效访问时间 (EAT) 计算器</h3>
+        <div class="controls" style="background:#fff;border:1px solid var(--border);flex-direction:column;align-items:stretch;">
+          <label>快表 TLB 访问时间 λ (ns)：<input id="eat-lam" type="number" min="0" value="20" oninput="calcEAT()" /></label>
+          <label>TLB 命中率 α (0 ~ 1)：<input id="eat-alpha" type="number" min="0" max="1" step="0.01" value="0.90" oninput="calcEAT()" /></label>
+          <label>内存访问时间 t (ns)：<input id="eat-t" type="number" min="1" value="100" oninput="calcEAT()" /></label>
+          <label>缺页率 f (0 ~ 1)：<input id="eat-f" type="number" min="0" max="1" step="0.0001" value="0.001" oninput="calcEAT()" /></label>
+          <label>缺页中断处理时间 ε (ns)：<input id="eat-eps" type="number" min="0" value="8000000" oninput="calcEAT()" /></label>
+        </div>
+        <div id="eat-err" class="err-msg"></div>
+        <div class="stat-grid">
+          <div class="stat-box"><div class="lbl">有效访问时间 EAT</div><div class="val" id="eat-res">-</div></div>
+          <div class="stat-box"><div class="lbl">相对纯内存访存倍率</div><div class="val" id="eat-ratio" style="color:var(--amber);">-</div></div>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 0;">
+          计算口径：EAT = (1 − f) × [α(λ + t) + (1 − α)(λ + 2t)] + f × (λ + t + ε + λ + t)
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let curSteps = [];
+  let curFrames = 3;
+  let curViewLimit = -1; // -1 means show all
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function parseSeq(str) {
+    const tokens = str.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean);
+    if (!tokens.length) return { err: '访问序列不能为空' };
+    const items = [];
+    for (const tok of tokens) {
+      const m = tok.match(/^(\d+)(?::([wWrR]))?$/);
+      if (!m) return { err: '序列格式错误：请使用逗号分隔的非负整数（改进Clock可加 :w）' };
+      items.push({ page: parseInt(m[1], 10), write: m[2] ? m[2].toLowerCase() === 'w' : false });
+    }
+    return { items };
+  }
+
+  function parseInit(str, frames) {
+    const tokens = str.split(/[,，\s]+/).map(s => s.trim()).filter(Boolean);
+    const arr = [];
+    for (const t of tokens) {
+      if (!/^\d+$/.test(t)) return { err: '预装初始页必须为非负整数' };
+      const v = parseInt(t, 10);
+      if (!arr.includes(v)) arr.push(v);
+    }
+    if (arr.length > frames) return { err: `预装页数量 (${arr.length}) 不能超过物理块数 (${frames})` };
+    return { pages: arr };
+  }
+
+  function simulateReplacement(alg, items, frames, initPages) {
+    const slots = new Array(frames).fill(null);
+    const enterTime = new Array(frames).fill(-1);
+    const lastUsed = new Array(frames).fill(-1);
+    const refA = new Array(frames).fill(0);
+    const modM = new Array(frames).fill(0);
+    let ptr = 0;
+
+    initPages.forEach((p, idx) => {
+      slots[idx] = p;
+      enterTime[idx] = idx - initPages.length;
+      lastUsed[idx] = idx - initPages.length;
+      refA[idx] = 1;
+      modM[idx] = 0;
+    });
+
+    let faults = 0;
+    let replacements = 0;
+    const evicted = [];
+    const steps = [];
+
+    for (let t = 0; t < items.length; t++) {
+      const { page, write } = items[t];
+      const hitIdx = slots.indexOf(page);
+      let isHit = hitIdx !== -1;
+      let evictPage = null;
+      let changedSlot = -1;
+
+      if (isHit) {
+        lastUsed[hitIdx] = t;
+        refA[hitIdx] = 1;
+        if (write) modM[hitIdx] = 1;
+      } else {
+        faults++;
+        const emptyIdx = slots.indexOf(null);
+        if (emptyIdx !== -1) {
+          slots[emptyIdx] = page;
+          enterTime[emptyIdx] = t;
+          lastUsed[emptyIdx] = t;
+          refA[emptyIdx] = 1;
+          modM[emptyIdx] = write ? 1 : 0;
+          changedSlot = emptyIdx;
+        } else {
+          replacements++;
+          let victim = 0;
+          if (alg === 'FIFO') {
+            for (let i = 1; i < frames; i++) if (enterTime[i] < enterTime[victim]) victim = i;
+          } else if (alg === 'LRU') {
+            for (let i = 1; i < frames; i++) if (lastUsed[i] < lastUsed[victim]) victim = i;
+          } else if (alg === 'OPT') {
+            let farthest = -1;
+            for (let i = 0; i < frames; i++) {
+              let nextUse = Infinity;
+              for (let k = t + 1; k < items.length; k++) {
+                if (items[k].page === slots[i]) { nextUse = k; break; }
+              }
+              if (nextUse > farthest) { farthest = nextUse; victim = i; }
+            }
+          } else if (alg === 'CLOCK') {
+            while (true) {
+              if (refA[ptr] === 0) {
+                victim = ptr;
+                ptr = (ptr + 1) % frames;
+                break;
+              }
+              refA[ptr] = 0;
+              ptr = (ptr + 1) % frames;
+            }
+          } else if (alg === 'ICLOCK') {
+            let found = -1;
+            for (let round = 1; round <= 4 && found === -1; round++) {
+              const targetM = (round === 1 || round === 3) ? 0 : 1;
+              for (let step = 0; step < frames; step++) {
+                const idx = (ptr + step) % frames;
+                if (refA[idx] === 0 && modM[idx] === targetM) {
+                  found = idx;
+                  ptr = (idx + 1) % frames;
+                  break;
+                }
+                if (round === 2) refA[idx] = 0;
+              }
+            }
+            victim = found;
+          }
+          evictPage = slots[victim];
+          evicted.push(evictPage);
+          slots[victim] = page;
+          enterTime[victim] = t;
+          lastUsed[victim] = t;
+          refA[victim] = 1;
+          modM[victim] = write ? 1 : 0;
+          changedSlot = victim;
+        }
+      }
+
+      steps.push({
+        page,
+        write,
+        isHit,
+        evictPage,
+        changedSlot,
+        slots: [...slots],
+        refA: [...refA],
+        modM: [...modM]
+      });
+    }
+
+    return { faults, replacements, evicted, steps };
+  }
+
+  function loadPreset(name) {
+    const chk = document.getElementById('rep-preload-chk');
+    const pre = document.getElementById('rep-preload-seq');
+    const fr = document.getElementById('rep-frames');
+    const seq = document.getElementById('rep-seq');
+    if (name === 'classic3') {
+      fr.value = 3; chk.checked = false; seq.value = '4,3,2,1,4,3,5,4,3,2,1,5';
+    } else if (name === 'preload2') {
+      fr.value = 2; chk.checked = true; pre.value = '1,2'; seq.value = '2,3,2,1,5,2,4,5,3,2,5,2';
+    } else if (name === 'pure3') {
+      fr.value = 3; chk.checked = false; seq.value = '1,2,3,4,5,1,2,3,4,6,4,5,1,3,2,5';
+    } else if (name === 'four17') {
+      fr.value = 4; chk.checked = false; seq.value = '1,2,3,4,5,3,4,1,6,7,8,9,5,4,5,4,2';
+    }
+    runReplace();
+  }
+
+  function runReplace() {
+    const errEl = document.getElementById('rep-err');
+    errEl.textContent = '';
+    const frames = parseInt(document.getElementById('rep-frames').value, 10);
+    if (isNaN(frames) || frames < 1 || frames > 8) {
+      errEl.textContent = '物理块数需在 1 ~ 8 之间';
+      return;
+    }
+    const parsed = parseSeq(document.getElementById('rep-seq').value);
+    if (parsed.err) { errEl.textContent = parsed.err; return; }
+
+    let initPages = [];
+    if (document.getElementById('rep-preload-chk').checked) {
+      const pi = parseInit(document.getElementById('rep-preload-seq').value, frames);
+      if (pi.err) { errEl.textContent = pi.err; return; }
+      initPages = pi.pages;
+    }
+
+    const alg = document.getElementById('rep-alg').value;
+    const res = simulateReplacement(alg, parsed.items, frames, initPages);
+    curSteps = res.steps;
+    curFrames = frames;
+    curViewLimit = -1;
+
+    document.getElementById('st-total').textContent = parsed.items.length;
+    document.getElementById('st-faults').textContent = res.faults;
+    document.getElementById('st-rate').textContent = ((res.faults / parsed.items.length) * 100).toFixed(1) + '%';
+    document.getElementById('st-repl').textContent = res.replacements;
+    document.getElementById('st-evict').textContent = res.evicted.length ? res.evicted.join(', ') : '无';
+
+    renderReplaceTable(alg);
+  }
+
+  function stepPlay(delta) {
+    if (!curSteps.length) return;
+    if (curViewLimit === -1) curViewLimit = delta > 0 ? 1 : curSteps.length;
+    else curViewLimit = Math.max(1, Math.min(curSteps.length, curViewLimit + delta));
+    renderReplaceTable(document.getElementById('rep-alg').value);
+  }
+
+  function resetStep() {
+    curViewLimit = -1;
+    renderReplaceTable(document.getElementById('rep-alg').value);
+  }
+
+  function renderReplaceTable(alg) {
+    const limit = curViewLimit === -1 ? curSteps.length : curViewLimit;
+    const isClock = alg === 'CLOCK' || alg === 'ICLOCK';
+    let html = '<table><thead><tr><th>步序 / 访问页</th>';
+    for (let t = 0; t < limit; t++) {
+      const cls = (curViewLimit !== -1 && t === limit - 1) ? 'active-col' : '';
+      const tag = curSteps[t].write ? `${curSteps[t].page}(W)` : curSteps[t].page;
+      html += `<th class="${cls}">${t + 1}: ${tag}</th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    for (let f = 0; f < curFrames; f++) {
+      html += `<tr><th>物理块 ${f + 1}</th>`;
+      for (let t = 0; t < limit; t++) {
+        const st = curSteps[t];
+        const v = st.slots[f];
+        let cellText = v === null ? '-' : String(v);
+        if (v !== null && isClock) {
+          cellText += alg === 'ICLOCK' ? ` (${st.refA[f]},${st.modM[f]})` : ` (A=${st.refA[f]})`;
+        }
+        const isChanged = !st.isHit && st.changedSlot === f;
+        html += `<td class="${isChanged ? 'miss' : ''}">${cellText}</td>`;
+      }
+      html += '</tr>';
+    }
+
+    html += '<tr><th>状态 / 淘汰</th>';
+    for (let t = 0; t < limit; t++) {
+      const st = curSteps[t];
+      if (st.isHit) html += '<td class="hit">命中</td>';
+      else html += `<td class="miss">${st.evictPage !== null ? '缺页(出' + st.evictPage + ')' : '缺页'}</td>`;
+    }
+    html += '</tr></tbody></table>';
+    document.getElementById('rep-table-wrap').innerHTML = html;
+  }
+
+  function resetBelady() {
+    document.getElementById('bel-seq').value = '1,2,3,4,1,2,5,1,2,3,4,5';
+    runBelady();
+  }
+
+  function runBelady() {
+    const errEl = document.getElementById('bel-err');
+    errEl.textContent = '';
+    const parsed = parseSeq(document.getElementById('bel-seq').value);
+    if (parsed.err) { errEl.textContent = parsed.err; return; }
+
+    const algs = ['OPT', 'FIFO', 'LRU'];
+    const colors = { OPT: 'var(--green)', FIFO: 'var(--blue)', LRU: 'var(--purple)' };
+    const results = {};
+    for (const a of algs) results[a] = [];
+
+    for (let m = 1; m <= 6; m++) {
+      for (const a of algs) {
+        results[a].push(simulateReplacement(a, parsed.items, m, []).faults);
+      }
+    }
+
+    let anomalyNote = '当前序列下 FIFO 在 1~6 块未出现缺页次数上升。';
+    for (let i = 1; i < results.FIFO.length; i++) {
+      if (results.FIFO[i] > results.FIFO[i - 1]) {
+        anomalyNote = `发现 Belady 异常：FIFO 在物理块数从 ${i} 增至 ${i + 1} 时，缺页次数从 ${results.FIFO[i - 1]} 次反增至 ${results.FIFO[i]} 次！而 OPT 与 LRU 保持单调不增。`;
+        break;
+      }
+    }
+    document.getElementById('bel-summary').innerHTML = `<strong>分析结论：</strong>${anomalyNote}`;
+
+    const maxF = parsed.items.length;
+    let barsHtml = '';
+    for (let m = 1; m <= 6; m++) {
+      barsHtml += `<div style="margin-bottom:10px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;"><strong>${m} 个物理块</strong>`;
+      for (const a of algs) {
+        const val = results[a][m - 1];
+        const pct = Math.max(8, (val / maxF) * 100);
+        barsHtml += `<div class="bar-row"><div class="bar-lbl">${a}</div><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${colors[a]};">${val} 次</div></div></div>`;
+      }
+      barsHtml += '</div>';
+    }
+    document.getElementById('bel-bars').innerHTML = barsHtml;
+
+    let tbl = '<table><thead><tr><th>算法 \\ 物理块数</th><th>1 块</th><th>2 块</th><th>3 块</th><th>4 块</th><th>5 块</th><th>6 块</th></tr></thead><tbody>';
+    for (const a of algs) {
+      tbl += `<tr><th>${a}</th>` + results[a].map(v => `<td>${v} / ${maxF}</td>`).join('') + '</tr>';
+    }
+    tbl += '</tbody></table>';
+    document.getElementById('bel-table-wrap').innerHTML = tbl;
+  }
+
+  function renderWS() {
+    const errEl = document.getElementById('ws-err');
+    errEl.textContent = '';
+    const parsed = parseSeq(document.getElementById('ws-seq').value);
+    if (parsed.err) { errEl.textContent = parsed.err; return; }
+    const seq = parsed.items.map(x => x.page);
+
+    const tSlider = document.getElementById('ws-t');
+    tSlider.max = seq.length;
+    if (parseInt(tSlider.value, 10) > seq.length) tSlider.value = seq.length;
+
+    const delta = parseInt(document.getElementById('ws-delta').value, 10);
+    const t = parseInt(tSlider.value, 10);
+    document.getElementById('ws-delta-val').textContent = delta;
+    document.getElementById('ws-t-val').textContent = t;
+
+    const startIdx = Math.max(0, t - delta);
+    const endIdx = t - 1;
+    const winSet = new Set();
+
+    let stripHtml = '';
+    for (let i = 0; i < seq.length; i++) {
+      const inWin = i >= startIdx && i <= endIdx;
+      if (inWin) winSet.add(seq[i]);
+      const cls = ['ws-cell', inWin ? 'in-win' : '', i === endIdx ? 'cur' : ''].filter(Boolean).join(' ');
+      stripHtml += `<div class="${cls}" title="t=${i + 1}">${seq[i]}</div>`;
+    }
+    document.getElementById('ws-strip').innerHTML = stripHtml;
+    const sorted = Array.from(winSet).sort((a, b) => a - b);
+    document.getElementById('ws-set').textContent = `{ ${sorted.join(', ')} }`;
+    document.getElementById('ws-size').textContent = sorted.length;
+  }
+
+  function calcEAT() {
+    const errEl = document.getElementById('eat-err');
+    errEl.textContent = '';
+    const lam = parseFloat(document.getElementById('eat-lam').value);
+    const alpha = parseFloat(document.getElementById('eat-alpha').value);
+    const t = parseFloat(document.getElementById('eat-t').value);
+    const f = parseFloat(document.getElementById('eat-f').value);
+    const eps = parseFloat(document.getElementById('eat-eps').value);
+
+    if ([lam, alpha, t, f, eps].some(v => isNaN(v))) {
+      errEl.textContent = '请输入完整合法数值';
+      return;
+    }
+    if (lam < 0 || t <= 0 || eps < 0 || alpha < 0 || alpha > 1 || f < 0 || f > 1) {
+      errEl.textContent = '参数范围不合法：时间不可为负（t > 0），命中率 α 与缺页率 f 须在 [0, 1] 内';
+      return;
+    }
+
+    const tMem = alpha * (lam + t) + (1 - alpha) * (lam + 2 * t);
+    const tFault = lam + t + eps + lam + t;
+    const eat = (1 - f) * tMem + f * tFault;
+
+    const resStr = eat >= 1000 ? `${(eat / 1000).toFixed(2)} μs (${eat.toFixed(1)} ns)` : `${eat.toFixed(2)} ns`;
+    document.getElementById('eat-res').textContent = resStr;
+    document.getElementById('eat-ratio').textContent = (eat / t).toFixed(2) + ' ×';
+  }
+
+  // Initial render
+  runReplace();
+  runBelady();
+  renderWS();
+  calcEAT();
+</script>
+</body>
+</html>

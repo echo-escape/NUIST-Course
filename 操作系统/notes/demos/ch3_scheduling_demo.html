@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 3 章 处理机调度 · 交互式机制演示</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --content: #f1f5f9;
+      --border: #cbd5e1;
+      --card-border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-fg: #0f172a;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+      --c1: #2563eb;
+      --c2: #059669;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --c5: #0891b2;
+      --c6: #db2777;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px 32px; }
+    header {
+      background: #1e293b;
+      color: #fff;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0 0 4px; font-size: 19px; }
+    header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px;
+      border: 1px solid #475569;
+      background: #334155;
+      color: #e2e8f0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .tab-panel { display: block; }
+    .tab-panel.hidden { display: none; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--card-border);
+      font-size: 13px;
+    }
+    .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    button.btn {
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: var(--content);
+      color: var(--text);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    button.btn.primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    button.btn.secondary {
+      background: var(--secondary);
+      color: var(--secondary-fg);
+    }
+    select, input[type="number"] {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--card);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    input[type="number"] { width: 64px; }
+    .hidden { display: none !important; }
+    .box {
+      background: var(--content);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+    }
+    .table-wrap { overflow-x: auto; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; text-align: left; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--card-border); }
+    th { color: var(--muted); font-weight: 600; }
+    .bar-track {
+      width: 100%;
+      height: 58px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--content);
+      display: flex;
+      overflow: hidden;
+    }
+    .seg {
+      height: 100%;
+      border-right: 1px solid rgba(255,255,255,0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      padding: 0 2px;
+      overflow: hidden;
+      color: #fff;
+    }
+    .seg:last-child { border-right: none; }
+    .seg.idle { background: #e2e8f0; color: var(--muted); }
+    .seg.c0 { background: var(--c1); }
+    .seg.c1 { background: var(--c2); }
+    .seg.c2 { background: var(--c3); color: #0f172a; }
+    .seg.c3 { background: var(--c4); }
+    .seg.c4 { background: var(--c5); }
+    .seg.c5 { background: var(--c6); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); margin: 2px 4px 2px 0; }
+    .log-box { max-height: 170px; overflow-y: auto; line-height: 1.65; }
+    .text-ok { color: var(--success); font-weight: 700; }
+    .text-err { color: var(--error); font-weight: 700; }
+    .text-warn { color: var(--warning); font-weight: 700; }
+    .text-primary { color: var(--primary); font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12px; }
+    h2 { margin: 0 0 4px; font-size: 15px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>第 3 章《处理机调度》交互式原理演示</h1>
+      <p>动态生成甘特图、核对周转/带权周转/等待时间，直观对比抢占、RR 口径与实时调度差异</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn" data-tab="gantt" aria-selected="true">1. 调度甘特图与指标</button>
+      <button class="tab-btn" data-tab="hrrn" aria-selected="false">2. HRRN 动态响应比</button>
+      <button class="tab-btn" data-tab="mlfq" aria-selected="false">3. 多级反馈队列</button>
+      <button class="tab-btn" data-tab="rt" aria-selected="false">4. EDF / LLF 与优先级倒置</button>
+    </nav>
+  </header>
+
+  <!-- TAB 1: Gantt & Metrics -->
+  <section id="panel-gantt" class="tab-panel">
+    <div class="card">
+      <div class="toolbar">
+        <div class="group">
+          <strong>数据集：</strong>
+          <button class="btn g-preset" data-p="four">4 进程 (J1~J4)</button>
+          <button class="btn g-preset" data-p="prio">优先级例 (P1~P5)</button>
+          <button class="btn g-preset" data-p="rr5">RR 5 进程 (A~E)</button>
+        </div>
+        <div class="group">
+          <label>算法:
+            <select id="g-algo">
+              <option value="FCFS">FCFS 先来先服务</option>
+              <option value="SJF">SJF 非抢占短作业优先</option>
+              <option value="SRTF">SRTF 抢占式最短剩余时间</option>
+              <option value="PR_NP">非抢占优先级 (数小优先)</option>
+              <option value="PR_P">抢占优先级 (数小优先)</option>
+              <option value="RR">RR 时间片轮转</option>
+            </select>
+          </label>
+          <label id="g-q-wrap" class="hidden">时间片 q:
+            <input id="g-q" type="number" min="1" max="30" value="2" />
+          </label>
+          <label id="g-rrmode-wrap" class="hidden">同刻入队口径:
+            <select id="g-rrmode">
+              <option value="fifo">标准 FIFO (刚切下者先入尾)</option>
+              <option value="arrival_first">新到达排在刚切下者前 (到达序优先)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="box table-wrap">
+        <div style="font-weight:600;margin-bottom:8px;">进程参数（可直接修改到达时间 ≥ 0、服务时间 1~200、优先数 1~99，即时重算）：</div>
+        <table>
+          <thead>
+            <tr>
+              <th>进程</th><th>到达时间</th><th>服务时间</th><th>优先数(小=高)</th>
+              <th>完成时间</th><th>周转时间 T</th><th>带权周转 W</th><th>等待时间</th>
+            </tr>
+          </thead>
+          <tbody id="g-tbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;">
+        <strong>调度甘特图 (Gantt Chart)</strong>
+        <span id="g-avg" class="mono text-primary"></span>
+      </div>
+      <div id="g-bar" class="bar-track"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: HRRN -->
+  <section id="panel-hrrn" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>高响应比优先 (HRRN) 动态决策推演</h2>
+          <p class="muted" style="margin:0;">公式：响应比 R = (等待时间 + 要求服务时间) / 要求服务时间 = 1 + 等待时间 / 要求服务时间（非抢占）</p>
+        </div>
+        <div class="group">
+          <button id="hrrn-prev" class="btn">上一步</button>
+          <button id="hrrn-next" class="btn primary">下一步调度</button>
+          <button id="hrrn-reset" class="btn secondary">重置</button>
+        </div>
+      </div>
+      <div id="hrrn-gantt" class="bar-track" style="margin-bottom:14px;"></div>
+      <div id="hrrn-detail" class="box mono" style="line-height:1.7;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: MLFQ -->
+  <section id="panel-mlfq" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>多级反馈队列 (MLFQ) 降级与抢占单步模拟</h2>
+          <p class="muted" style="margin:0;">队列配置：Q1 (q=8) → Q2 (q=16) → Q3 (末级队列轮转/FCFS)。样例进程：P1(t=0,需6)、P2(t=2,需20)、P3(t=5,需30)。</p>
+        </div>
+        <div class="group">
+          <button id="mlfq-step" class="btn primary">推进一个调度事件</button>
+          <button id="mlfq-reset" class="btn secondary">重置模拟</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div class="box">
+          <div class="text-primary" style="margin-bottom:6px;">Q1（最高优先级，q = 8）</div>
+          <div id="mlfq-q1" class="mono"></div>
+        </div>
+        <div class="box">
+          <div class="text-warn" style="margin-bottom:6px;">Q2（中优先级，q = 16）</div>
+          <div id="mlfq-q2" class="mono"></div>
+        </div>
+        <div class="box">
+          <div class="muted" style="font-weight:700;margin-bottom:6px;">Q3（最低优先级，末级留本级）</div>
+          <div id="mlfq-q3" class="mono"></div>
+        </div>
+      </div>
+      <div id="mlfq-bar" class="bar-track" style="margin-bottom:14px;"></div>
+      <div id="mlfq-log" class="box mono log-box"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: Realtime EDF/LLF & Priority Inversion -->
+  <section id="panel-rt" class="tab-panel hidden">
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>实时调度对比：周期任务 A(周期20ms, 执行10ms) 与 B(周期50ms, 执行25ms)</h2>
+          <p class="muted" style="margin:0;">由周期调度算法实时推演 0~100 ms 时间线，并对比 LLF 两种教材/严格口径的切换时点。</p>
+        </div>
+        <div class="group">
+          <button class="btn primary rt-mode" data-m="edf">抢占式 EDF</button>
+          <button class="btn rt-mode" data-m="llf_tb">LLF (松弛度=0才抢占)</button>
+          <button class="btn rt-mode" data-m="llf_strict">LLF (每事件严格比最小松弛)</button>
+        </div>
+      </div>
+      <div id="rt-bar" class="bar-track" style="margin-bottom:12px;"></div>
+      <div id="rt-desc" class="box"></div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2>优先级倒置 (Priority Inversion) 场景切换演示</h2>
+          <p class="muted" style="margin:0;">进程优先级 H &gt; M &gt; L；其中 H 与 L 共享互斥锁 S，M 不使用锁 S。</p>
+        </div>
+        <div class="group">
+          <button id="pi-bad" class="btn primary">无保护（发生倒置）</button>
+          <button id="pi-good" class="btn">动态优先级继承（解决）</button>
+        </div>
+      </div>
+      <div id="pi-view" class="box mono" style="line-height:1.7;"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const panels = {
+    gantt: document.getElementById('panel-gantt'),
+    hrrn: document.getElementById('panel-hrrn'),
+    mlfq: document.getElementById('panel-mlfq'),
+    rt: document.getElementById('panel-rt')
+  };
+  tabBtns.forEach(btn => btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+    Object.entries(panels).forEach(([k, el]) => el.classList.toggle('hidden', k !== btn.dataset.tab));
+  }));
+
+  const COLORS = ['c0', 'c1', 'c2', 'c3', 'c4', 'c5'];
+  const PRESETS = {
+    four: [
+      { name: 'J1', arr: 0, burst: 7, prio: 2 },
+      { name: 'J2', arr: 2, burst: 4, prio: 1 },
+      { name: 'J3', arr: 4, burst: 1, prio: 4 },
+      { name: 'J4', arr: 5, burst: 4, prio: 3 }
+    ],
+    prio: [
+      { name: 'P1', arr: 0, burst: 10, prio: 3 },
+      { name: 'P2', arr: 0, burst: 1, prio: 1 },
+      { name: 'P3', arr: 0, burst: 2, prio: 3 },
+      { name: 'P4', arr: 0, burst: 1, prio: 4 },
+      { name: 'P5', arr: 0, burst: 5, prio: 2 }
+    ],
+    rr5: [
+      { name: 'A', arr: 0, burst: 4, prio: 1 },
+      { name: 'B', arr: 1, burst: 3, prio: 1 },
+      { name: 'C', arr: 2, burst: 4, prio: 1 },
+      { name: 'D', arr: 3, burst: 2, prio: 1 },
+      { name: 'E', arr: 4, burst: 4, prio: 1 }
+    ]
+  };
+  let jobs = JSON.parse(JSON.stringify(PRESETS.four));
+
+  function clampInt(val, min, max, fallback) {
+    const n = parseInt(val, 10);
+    if (Number.isNaN(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function simulateGantt() {
+    const algo = document.getElementById('g-algo').value;
+    const qInput = document.getElementById('g-q');
+    const q = clampInt(qInput.value, 1, 30, 2);
+    qInput.value = q;
+    const rrmode = document.getElementById('g-rrmode').value;
+    document.getElementById('g-q-wrap').classList.toggle('hidden', algo !== 'RR');
+    document.getElementById('g-rrmode-wrap').classList.toggle('hidden', algo !== 'RR');
+
+    const state = jobs.map((j, idx) => ({ ...j, idx, rem: j.burst, finish: 0 }));
+    const segs = [];
+    let t = 0;
+    const n = state.length;
+    let done = 0;
+
+    if (algo === 'RR') {
+      let queue = [];
+      const arrived = new Set();
+      const pushArrivals = (time) => {
+        state.filter(s => s.arr <= time && !arrived.has(s.idx))
+          .sort((a, b) => a.arr - b.arr || a.idx - b.idx)
+          .forEach(s => { arrived.add(s.idx); queue.push(s); });
+      };
+      pushArrivals(0);
+      while (done < n) {
+        if (queue.length === 0) {
+          const nextArr = Math.min(...state.filter(s => !arrived.has(s.idx)).map(s => s.arr));
+          segs.push({ label: '空闲', start: t, end: nextArr, idx: -1 });
+          t = nextArr;
+          pushArrivals(t);
+        }
+        const cur = queue.shift();
+        const run = Math.min(q, cur.rem);
+        const start = t;
+        const end = t + run;
+        segs.push({ label: cur.name, start, end, idx: cur.idx });
+        cur.rem -= run;
+        t = end;
+        if (rrmode === 'arrival_first') {
+          pushArrivals(t);
+          if (cur.rem > 0) queue.push(cur);
+          else { cur.finish = t; done++; }
+        } else {
+          state.filter(s => s.arr < t && !arrived.has(s.idx))
+            .sort((a, b) => a.arr - b.arr || a.idx - b.idx)
+            .forEach(s => { arrived.add(s.idx); queue.push(s); });
+          if (cur.rem > 0) queue.push(cur);
+          else { cur.finish = t; done++; }
+          pushArrivals(t);
+        }
+      }
+    } else {
+      while (done < n) {
+        const ready = state.filter(s => s.rem > 0 && s.arr <= t);
+        if (ready.length === 0) {
+          const nextArr = Math.min(...state.filter(s => s.rem > 0).map(s => s.arr));
+          segs.push({ label: '空闲', start: t, end: nextArr, idx: -1 });
+          t = nextArr;
+          continue;
+        }
+        let cur;
+        if (algo === 'FCFS') {
+          ready.sort((a, b) => a.arr - b.arr || a.idx - b.idx);
+          cur = ready[0];
+        } else if (algo === 'SJF' || algo === 'SRTF') {
+          ready.sort((a, b) => a.rem - b.rem || a.arr - b.arr || a.idx - b.idx);
+          cur = ready[0];
+        } else {
+          ready.sort((a, b) => a.prio - b.prio || a.arr - b.arr || a.idx - b.idx);
+          cur = ready[0];
+        }
+
+        const preemptive = (algo === 'SRTF' || algo === 'PR_P');
+        let run = cur.rem;
+        if (preemptive) {
+          const future = state.filter(s => s.rem > 0 && s.arr > t).map(s => s.arr);
+          if (future.length > 0) run = Math.min(run, Math.min(...future) - t);
+        }
+        if (segs.length > 0 && segs[segs.length - 1].idx === cur.idx && segs[segs.length - 1].end === t) {
+          segs[segs.length - 1].end += run;
+        } else {
+          segs.push({ label: cur.name, start: t, end: t + run, idx: cur.idx });
+        }
+        cur.rem -= run;
+        t += run;
+        if (cur.rem === 0) { cur.finish = t; done++; }
+      }
+    }
+
+    let sumT = 0, sumW = 0, sumWait = 0;
+    const tbody = document.getElementById('g-tbody');
+    tbody.innerHTML = state.map((s, i) => {
+      const turn = s.finish - s.arr;
+      const w = turn / s.burst;
+      const wait = turn - s.burst;
+      sumT += turn; sumW += w; sumWait += wait;
+      return `<tr>
+        <td><strong>${s.name}</strong></td>
+        <td><input data-i="${i}" data-f="arr" type="number" min="0" max="500" value="${s.arr}" class="g-edit"/></td>
+        <td><input data-i="${i}" data-f="burst" type="number" min="1" max="200" value="${s.burst}" class="g-edit"/></td>
+        <td><input data-i="${i}" data-f="prio" type="number" min="1" max="99" value="${s.prio}" class="g-edit"/></td>
+        <td>${s.finish}</td>
+        <td>${turn}</td>
+        <td>${w.toFixed(2)}</td>
+        <td>${wait}</td>
+      </tr>`;
+    }).join('');
+    document.querySelectorAll('.g-edit').forEach(inp => inp.addEventListener('change', () => {
+      const idx = parseInt(inp.dataset.i, 10);
+      const f = inp.dataset.f;
+      if (f === 'arr') jobs[idx].arr = clampInt(inp.value, 0, 500, jobs[idx].arr);
+      else if (f === 'burst') jobs[idx].burst = clampInt(inp.value, 1, 200, jobs[idx].burst);
+      else jobs[idx].prio = clampInt(inp.value, 1, 99, jobs[idx].prio);
+      simulateGantt();
+    }));
+
+    const totalT = segs[segs.length - 1].end || 1;
+    document.getElementById('g-avg').textContent =
+      `平均周转: ${(sumT / n).toFixed(2)} | 平均带权周转: ${(sumW / n).toFixed(2)} | 平均等待: ${(sumWait / n).toFixed(2)}`;
+    document.getElementById('g-bar').innerHTML = segs.map(seg => {
+      const pct = ((seg.end - seg.start) / totalT) * 100;
+      const cls = seg.idx === -1 ? 'idle' : COLORS[seg.idx % COLORS.length];
+      return `<div style="width:${pct}%" class="seg ${cls}">
+        <strong>${seg.label}</strong><span>${seg.start}-${seg.end}</span>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('g-algo').addEventListener('change', simulateGantt);
+  document.getElementById('g-q').addEventListener('input', simulateGantt);
+  document.getElementById('g-rrmode').addEventListener('change', simulateGantt);
+  document.querySelectorAll('.g-preset').forEach(btn => btn.addEventListener('click', () => {
+    jobs = JSON.parse(JSON.stringify(PRESETS[btn.dataset.p]));
+    if (btn.dataset.p === 'rr5') { document.getElementById('g-algo').value = 'RR'; document.getElementById('g-q').value = '1'; }
+    if (btn.dataset.p === 'prio') { document.getElementById('g-algo').value = 'PR_NP'; }
+    simulateGantt();
+  }));
+  simulateGantt();
+
+  // ============ TAB 2: HRRN ============
+  const hrrnJobs = [
+    { name: 'J1', arr: 0, burst: 3 },
+    { name: 'J2', arr: 2, burst: 6 },
+    { name: 'J3', arr: 4, burst: 4 },
+    { name: 'J4', arr: 6, burst: 5 },
+    { name: 'J5', arr: 8, burst: 2 }
+  ];
+  let hrrnStep = 0;
+  const hrrnHistory = (() => {
+    const rem = hrrnJobs.map(j => ({ ...j, done: false }));
+    const steps = [];
+    let t = 0;
+    const segs = [];
+    while (rem.some(j => !j.done)) {
+      const ready = rem.filter(j => !j.done && j.arr <= t);
+      const candidates = ready.map(j => {
+        const wait = t - j.arr;
+        const ratio = (wait + j.burst) / j.burst;
+        return { ...j, wait, ratio };
+      }).sort((a, b) => b.ratio - a.ratio);
+      const pick = candidates[0];
+      segs.push({ name: pick.name, start: t, end: t + pick.burst });
+      steps.push({ t, candidates, pick, segs: [...segs] });
+      t += pick.burst;
+      rem.find(j => j.name === pick.name).done = true;
+    }
+    return steps;
+  })();
+
+  function renderHrrn() {
+    const s = hrrnHistory[hrrnStep];
+    const total = hrrnHistory[hrrnHistory.length - 1].segs.slice(-1)[0].end;
+    document.getElementById('hrrn-gantt').innerHTML = s.segs.map((seg, i) => {
+      const w = ((seg.end - seg.start) / total) * 100;
+      return `<div style="width:${w}%" class="seg ${COLORS[i % COLORS.length]}">
+        <strong>${seg.name}</strong><span>${seg.start}-${seg.end}</span></div>`;
+    }).join('');
+    document.getElementById('hrrn-detail').innerHTML =
+      `<div style="font-weight:700;margin-bottom:4px;">第 ${hrrnStep + 1} 次调度决策（当前时刻 t = ${s.t}）：</div>` +
+      s.candidates.map(c =>
+        `<div class="${c.name === s.pick.name ? 'text-ok' : ''}">` +
+        `${c.name}（到达 ${c.arr}，服务 ${c.burst}）：等待 = ${s.t} - ${c.arr} = ${c.wait}，响应比 = (${c.wait} + ${c.burst}) / ${c.burst} = <b>${c.ratio.toFixed(2)}</b>` +
+        `${c.name === s.pick.name ? '  ← 最高响应比，选中！' : ''}</div>`
+      ).join('');
+  }
+  document.getElementById('hrrn-next').addEventListener('click', () => { hrrnStep = Math.min(hrrnHistory.length - 1, hrrnStep + 1); renderHrrn(); });
+  document.getElementById('hrrn-prev').addEventListener('click', () => { hrrnStep = Math.max(0, hrrnStep - 1); renderHrrn(); });
+  document.getElementById('hrrn-reset').addEventListener('click', () => { hrrnStep = 0; renderHrrn(); });
+  renderHrrn();
+
+  // ============ TAB 3: MLFQ ============
+  let mlfqState = null;
+  function resetMlfq() {
+    mlfqState = {
+      t: 0,
+      procs: [
+        { name: 'P1(短)', arr: 0, rem: 6, idx: 0 },
+        { name: 'P2(中)', arr: 2, rem: 20, idx: 1 },
+        { name: 'P3(长)', arr: 5, rem: 30, idx: 2 }
+      ],
+      queues: [[], [], []],
+      segs: [],
+      logs: ['系统初始化：Q1(q=8), Q2(q=16), Q3(末级队列)。t=0 时 P1(需6) 进入 Q1。']
+    };
+    mlfqState.queues[0].push(mlfqState.procs[0]);
+    renderMlfq();
+  }
+  function stepMlfq() {
+    const s = mlfqState;
+    const activeQ = s.queues.findIndex(q => q.length > 0);
+    if (activeQ === -1) {
+      const unarr = s.procs.filter(p => p.rem > 0 && p.arr > s.t);
+      if (unarr.length === 0) return;
+      s.t = Math.min(...unarr.map(p => p.arr));
+      unarr.filter(p => p.arr === s.t).forEach(p => { s.queues[0].push(p); s.logs.unshift(`t=${s.t}: ${p.name} 到达进入 Q1`); });
+      renderMlfq();
+      return;
+    }
+    const p = s.queues[activeQ].shift();
+    const slice = activeQ === 0 ? 8 : activeQ === 1 ? 16 : p.rem;
+    const unarr = s.procs.filter(x => x.rem > 0 && x.arr > s.t);
+    let run = Math.min(p.rem, slice);
+    let preemptedByArrival = false;
+    if (activeQ > 0 && unarr.length > 0) {
+      const nextArr = Math.min(...unarr.map(x => x.arr));
+      if (nextArr < s.t + run) {
+        run = nextArr - s.t;
+        preemptedByArrival = true;
+      }
+    }
+    const start = s.t, end = s.t + run;
+    s.segs.push({ label: `${p.name.slice(0,2)}(Q${activeQ+1})`, start, end, idx: p.idx });
+    p.rem -= run;
+    s.t = end;
+
+    s.procs.filter(x => x.rem > 0 && x.arr > start && x.arr <= s.t && !s.queues.some(q => q.includes(x)) && x !== p)
+      .forEach(x => { s.queues[0].push(x); s.logs.unshift(`t=${x.arr}: ${x.name} 新到达进入 Q1 队列`); });
+
+    if (p.rem === 0) {
+      s.logs.unshift(`t=${s.t}: ${p.name} 在 Q${activeQ+1} 运行 ${run} ms 后完成退出！`);
+    } else if (preemptedByArrival) {
+      s.queues[activeQ].push(p);
+      s.logs.unshift(`t=${s.t}: 高级队列 Q1 有新进程到达，抢占 ${p.name}(剩 ${p.rem}ms)，退回 Q${activeQ+1}`);
+    } else if (activeQ < 2) {
+      s.queues[activeQ + 1].push(p);
+      s.logs.unshift(`t=${s.t}: ${p.name} 在 Q${activeQ+1} 用完时间片，降级至 Q${activeQ+2} 队尾（剩 ${p.rem}ms）`);
+    } else {
+      s.queues[2].push(p);
+      s.logs.unshift(`t=${s.t}: ${p.name} 在末级队列 Q3 留在 Q3 队尾（不回到 Q1）`);
+    }
+    renderMlfq();
+  }
+  function renderMlfq() {
+    const s = mlfqState;
+    ['mlfq-q1','mlfq-q2','mlfq-q3'].forEach((id, i) => {
+      document.getElementById(id).innerHTML = s.queues[i].length
+        ? s.queues[i].map(p => `<span class="pill">${p.name}(剩${p.rem})</span>`).join('')
+        : '<span class="muted">空</span>';
+    });
+    const total = Math.max(56, s.t);
+    document.getElementById('mlfq-bar').innerHTML = s.segs.map(seg => {
+      const w = ((seg.end - seg.start) / total) * 100;
+      return `<div style="width:${w}%" class="seg ${COLORS[seg.idx % COLORS.length]}">
+        <strong>${seg.label}</strong><span>${seg.start}-${seg.end}</span></div>`;
+    }).join('');
+    document.getElementById('mlfq-log').innerHTML = s.logs.map(l => `<div>${l}</div>`).join('');
+  }
+  document.getElementById('mlfq-step').addEventListener('click', stepMlfq);
+  document.getElementById('mlfq-reset').addEventListener('click', resetMlfq);
+  resetMlfq();
+
+  // ============ TAB 4: REALTIME (COMPUTED) & PRIORITY INVERSION ============
+  function simulatePeriodicRT(mode) {
+    const horizon = 100;
+    const tasks = [];
+    for (let k = 0; k < 5; k++) tasks.push({ id: `A${k+1}`, type: 0, rel: k * 20, dl: (k + 1) * 20, rem: 10, ci: 0 });
+    for (let k = 0; k < 2; k++) tasks.push({ id: `B${k+1}`, type: 1, rel: k * 50, dl: (k + 1) * 50, rem: 25, ci: mode === 'llf_tb' ? 1 : 2 });
+
+    const segs = [];
+    let current = null;
+    const arrivalTimes = new Set(tasks.map(x => x.rel));
+    for (let t = 0; t < horizon; t++) {
+      const ready = tasks.filter(x => x.rel <= t && x.rem > 0);
+      if (ready.length === 0) {
+        current = null;
+        continue;
+      }
+      const isEvent = arrivalTimes.has(t) || !current || current.rem === 0;
+      let chosen = current && current.rem > 0 ? current : null;
+      if (mode === 'edf') {
+        if (isEvent) {
+          ready.sort((a, b) => a.dl - b.dl || a.type - b.type);
+          chosen = ready[0];
+        }
+      } else if (mode === 'llf_strict') {
+        if (isEvent) {
+          ready.sort((a, b) => (a.dl - a.rem - t) - (b.dl - b.rem - t) || a.type - b.type);
+          chosen = ready[0];
+        }
+      } else {
+        // llf_tb: textbook LLF — keep running current unless some ready task reaches laxity == 0
+        const urgent = ready.find(x => x !== chosen && (x.dl - x.rem - t) === 0);
+        if (!chosen) {
+          ready.sort((a, b) => (a.dl - a.rem - t) - (b.dl - b.rem - t) || a.type - b.type);
+          chosen = ready[0];
+        } else if (urgent) {
+          chosen = urgent;
+        }
+      }
+      current = chosen;
+      if (segs.length > 0 && segs[segs.length - 1][0] === chosen.id && segs[segs.length - 1][2] === t) {
+        segs[segs.length - 1][2] = t + 1;
+      } else {
+        segs.push([chosen.id, t, t + 1, chosen.ci]);
+      }
+      chosen.rem -= 1;
+    }
+    return segs;
+  }
+
+  const rtDesc = {
+    edf: '抢占式 EDF（按完成截止时间越早越优先）：t=20ms 时 A2(截止40) 抢占 B1(截止50)；t=40ms 时 B1(截止50) 早于 A3(截止60) 故继续跑完；A3 在 45-55 执行后 B2(55-60) 开始，0~100ms 全部按时完成。',
+    llf_tb: '教材口径 LLF（松弛度降为 0 时触发抢占）：t=20ms 时让 B1 继续运行，直到 t=30ms 时 A2 松弛度 = 40 - 10 - 30 = 0 才切换，减少切换次数。',
+    llf_strict: '严格每事件比较最小松弛度 LLF（每时刻按当前最小松弛度抢占）：t=20ms 时 A2(松弛=10) < B1(松弛=15) 立即抢占；t=40ms 时 B1(松弛=5) < A3(松弛=10) 跑完，轨迹与 EDF 一致。'
+  };
+
+  function renderRt(mode) {
+    document.querySelectorAll('.rt-mode').forEach(b => {
+      b.className = b.dataset.m === mode ? 'btn primary rt-mode' : 'btn rt-mode';
+    });
+    const segs = simulatePeriodicRT(mode);
+    document.getElementById('rt-bar').innerHTML = segs.map(([lbl, s, e, ci]) => {
+      const w = e - s;
+      return `<div style="width:${w}%" class="seg ${COLORS[ci]}">
+        <strong>${lbl}</strong><span>${s}-${e}</span></div>`;
+    }).join('');
+    document.getElementById('rt-desc').textContent = rtDesc[mode];
+  }
+  document.querySelectorAll('.rt-mode').forEach(b => b.addEventListener('click', () => renderRt(b.dataset.m)));
+  renderRt('edf');
+
+  function renderPI(good) {
+    document.getElementById('pi-bad').className = !good ? 'btn primary' : 'btn';
+    document.getElementById('pi-good').className = good ? 'btn primary' : 'btn';
+    document.getElementById('pi-view').innerHTML = !good
+      ? `<div class="text-err">发生优先级倒置时间线：</div>
+         <div>t0~t1：低优先级 L 拿到互斥锁 S 并开始运行。</div>
+         <div>t1~t2：高优先级 H 就绪抢占 L；尝试申请锁 S 失败，被迫阻塞。</div>
+         <div>t2~t3：L 刚恢复不久，中优先级 M 到达并抢占 L（因为 M 优先级高于 L）。</div>
+         <div class="text-err">结果：M 长时间占用 CPU，L 无法释放锁 S，导致最高优先级的 H 被 M 长期拖延（注意：这并非死锁，只要 L 拿到 CPU 即可释放 S）。</div>`
+      : `<div class="text-ok">采用“动态优先级继承”后的时间线：</div>
+         <div>t0~t1：低优先级 L 拿到互斥锁 S。</div>
+         <div>t1：高优先级 H 申请锁 S 阻塞，系统立刻把 L 的优先级临时提升为 H 级！</div>
+         <div>t2：中优先级 M 到达，但它的优先级低于此时继承了 H 级的 L，无法抢占 L！</div>
+         <div class="text-ok">结果：L 迅速完成临界区并释放锁 S（恢复原低优先级），H 立刻拿到锁运行，M 最后执行。</div>`;
+  }
+  document.getElementById('pi-bad').addEventListener('click', () => renderPI(false));
+  document.getElementById('pi-good').addEventListener('click', () => renderPI(true));
+  renderPI(false);
+</script>
+</body>
+</html>

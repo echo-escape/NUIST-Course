@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440">
+  <defs>
+    <style>
+      text { font-family: "Source Han Sans CN", "Noto Sans CJK SC", sans-serif; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <pattern id="hatch-io" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#000000" stroke-opacity="0.12" stroke-width="2"/>
+    </pattern>
+    <pattern id="hatch-os" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="8" height="8" fill="#E2E8F0"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94A3B8" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="440" fill="#FFFFFF"/>
+  <text x="500.0" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">题 2：5 个进程在 7 种 CPU 调度算法下的执行甘特图</text>
+<rect x="175" y="50" width="18" height="14" rx="3" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+<text x="199" y="62" font-size="13" fill="#334155">A(0,3)</text>
+<rect x="295" y="50" width="18" height="14" rx="3" fill="#D1FAE5" stroke="#059669" stroke-width="1.5"/>
+<text x="319" y="62" font-size="13" fill="#334155">B(2,6)</text>
+<rect x="415" y="50" width="18" height="14" rx="3" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+<text x="439" y="62" font-size="13" fill="#334155">C(4,4)</text>
+<rect x="535" y="50" width="18" height="14" rx="3" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="559" y="62" font-size="13" fill="#334155">D(6,5)</text>
+<rect x="655" y="50" width="18" height="14" rx="3" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.5"/>
+<text x="679" y="62" font-size="13" fill="#334155">E(8,2)</text>
+<text x="828" y="62" font-size="12" font-weight="600" fill="#475569">平均周转 / 平均带权</text>
+<line x1="175.0" y1="78" x2="175.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="175.0" y="412" text-anchor="middle" font-size="12" fill="#475569">0</text>
+<line x1="207.0" y1="78" x2="207.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="207.0" y="412" text-anchor="middle" font-size="12" fill="#475569">1</text>
+<line x1="239.0" y1="78" x2="239.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="239.0" y="412" text-anchor="middle" font-size="12" fill="#475569">2</text>
+<line x1="271.0" y1="78" x2="271.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="271.0" y="412" text-anchor="middle" font-size="12" fill="#475569">3</text>
+<line x1="303.0" y1="78" x2="303.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="303.0" y="412" text-anchor="middle" font-size="12" fill="#475569">4</text>
+<line x1="335.0" y1="78" x2="335.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="335.0" y="412" text-anchor="middle" font-size="12" fill="#475569">5</text>
+<line x1="367.0" y1="78" x2="367.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="367.0" y="412" text-anchor="middle" font-size="12" fill="#475569">6</text>
+<line x1="399.0" y1="78" x2="399.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="399.0" y="412" text-anchor="middle" font-size="12" fill="#475569">7</text>
+<line x1="431.0" y1="78" x2="431.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="431.0" y="412" text-anchor="middle" font-size="12" fill="#475569">8</text>
+<line x1="463.0" y1="78" x2="463.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="463.0" y="412" text-anchor="middle" font-size="12" fill="#475569">9</text>
+<line x1="495.0" y1="78" x2="495.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="495.0" y="412" text-anchor="middle" font-size="12" fill="#475569">10</text>
+<line x1="527.0" y1="78" x2="527.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="527.0" y="412" text-anchor="middle" font-size="12" fill="#475569">11</text>
+<line x1="559.0" y1="78" x2="559.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="559.0" y="412" text-anchor="middle" font-size="12" fill="#475569">12</text>
+<line x1="591.0" y1="78" x2="591.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="591.0" y="412" text-anchor="middle" font-size="12" fill="#475569">13</text>
+<line x1="623.0" y1="78" x2="623.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="623.0" y="412" text-anchor="middle" font-size="12" fill="#475569">14</text>
+<line x1="655.0" y1="78" x2="655.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="655.0" y="412" text-anchor="middle" font-size="12" fill="#475569">15</text>
+<line x1="687.0" y1="78" x2="687.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="687.0" y="412" text-anchor="middle" font-size="12" fill="#475569">16</text>
+<line x1="719.0" y1="78" x2="719.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="719.0" y="412" text-anchor="middle" font-size="12" fill="#475569">17</text>
+<line x1="751.0" y1="78" x2="751.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="751.0" y="412" text-anchor="middle" font-size="12" fill="#475569">18</text>
+<line x1="783.0" y1="78" x2="783.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="783.0" y="412" text-anchor="middle" font-size="12" fill="#475569">19</text>
+<line x1="815.0" y1="78" x2="815.0" y2="394" stroke="#E2E8F0" stroke-width="1"/>
+<text x="815.0" y="412" text-anchor="middle" font-size="12" fill="#475569">20</text>
+<text x="163" y="102" text-anchor="end" font-size="13.5" font-weight="600" fill="#1E293B">1. FCFS</text>
+<rect x="175.0" y="82" width="96.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="223.0" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="271.0" y="82" width="192.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="367.0" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="463.0" y="82" width="128.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="527.0" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="591.0" y="82" width="160.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="671.0" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="751.0" y="82" width="64.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="783.0" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<text x="832" y="102" font-size="13" font-weight="600" fill="#334155">8.60 / 2.56</text>
+<text x="163" y="148" text-anchor="end" font-size="13.5" font-weight="600" fill="#1E293B">2. 非抢占 SJF</text>
+<rect x="175.0" y="128" width="96.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="223.0" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="271.0" y="128" width="192.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="367.0" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="463.0" y="128" width="64.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="495.0" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="527.0" y="128" width="128.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="591.0" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="655.0" y="128" width="160.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="735.0" y="148" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<text x="832" y="148" font-size="13" font-weight="600" fill="#334155">7.60 / 1.84</text>
+<text x="163" y="194" text-anchor="end" font-size="13.5" font-weight="600" fill="#1E293B">3. 抢占 SJF</text>
+<rect x="175.0" y="174" width="96.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="223.0" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="271.0" y="174" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="287.0" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="303.0" y="174" width="128.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="367.0" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="431.0" y="174" width="64.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="463.0" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="495.0" y="174" width="160.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="575.0" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="655.0" y="174" width="160.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="735.0" y="194" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<text x="832" y="194" font-size="13" font-weight="600" fill="#334155">7.20 / 1.59</text>
+<text x="163" y="240" text-anchor="end" font-size="13.5" font-weight="600" fill="#1E293B">4. HRRN</text>
+<rect x="175.0" y="220" width="96.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="223.0" y="240" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="271.0" y="220" width="192.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="367.0" y="240" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="463.0" y="220" width="128.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="527.0" y="240" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="591.0" y="220" width="64.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="623.0" y="240" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="655.0" y="220" width="160.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="735.0" y="240" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<text x="832" y="240" font-size="13" font-weight="600" fill="#334155">8.00 / 2.14</text>
+<text x="163" y="286" text-anchor="end" font-size="13.5" font-weight="600" fill="#1E293B">5. RR (q=1)</text>
+<rect x="175.0" y="266" width="64.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="207.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="239.0" y="266" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="255.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="271.0" y="266" width="32.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="287.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="303.0" y="266" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="319.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="335.0" y="266" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="351.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="367.0" y="266" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="383.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="399.0" y="266" width="32.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="415.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="431.0" y="266" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="447.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="463.0" y="266" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="479.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="495.0" y="266" width="32.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="511.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="527.0" y="266" width="32.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="543.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="559.0" y="266" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="575.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="591.0" y="266" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="607.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="623.0" y="266" width="32.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="639.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="655.0" y="266" width="32.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="671.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="687.0" y="266" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="703.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="719.0" y="266" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="735.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="751.0" y="266" width="64.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="783.0" y="286" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<text x="832" y="286" font-size="13" font-weight="600" fill="#334155">10.80 / 2.71</text>
+<text x="163" y="332" text-anchor="end" font-size="13.5" font-weight="600" fill="#1E293B">6. 非抢占 FB</text>
+<rect x="175.0" y="312" width="96.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="223.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="271.0" y="312" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="287.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="303.0" y="312" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="319.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="335.0" y="312" width="64.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="367.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="399.0" y="312" width="32.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="415.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="431.0" y="312" width="32.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="447.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="463.0" y="312" width="64.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="495.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="527.0" y="312" width="64.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="559.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="591.0" y="312" width="32.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="607.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="623.0" y="312" width="96.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="671.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="719.0" y="312" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="735.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="751.0" y="312" width="64.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="783.0" y="332" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<text x="832" y="332" font-size="13" font-weight="600" fill="#334155">10.40 / 2.56</text>
+<text x="163" y="378" text-anchor="end" font-size="13.5" font-weight="600" fill="#1E293B">7. 立即抢占 FB</text>
+<rect x="175.0" y="358" width="64.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="207.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="239.0" y="358" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="255.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="271.0" y="358" width="32.0" height="30" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="287.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E3A8A">A</text>
+<rect x="303.0" y="358" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="319.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="335.0" y="358" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="351.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="367.0" y="358" width="32.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="383.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="399.0" y="358" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="415.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="431.0" y="358" width="32.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="447.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="463.0" y="358" width="32.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="479.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="495.0" y="358" width="64.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="527.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="559.0" y="358" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="575.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<rect x="591.0" y="358" width="32.0" height="30" fill="#FFE4E6" stroke="#E11D48" stroke-width="1.3"/>
+<text x="607.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#881337">E</text>
+<rect x="623.0" y="358" width="96.0" height="30" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="671.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#065F46">B</text>
+<rect x="719.0" y="358" width="64.0" height="30" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="751.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4C1D95">D</text>
+<rect x="783.0" y="358" width="32.0" height="30" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="799.0" y="378" text-anchor="middle" font-size="12.5" font-weight="700" fill="#78350F">C</text>
+<text x="832" y="378" font-size="13" font-weight="600" fill="#334155">10.80 / 2.69</text>
+<text x="495.0" y="430" text-anchor="middle" font-size="12" fill="#64748B">时间轴 t（注：RR 按新到达优先入队；立即抢占 FB 按被抢占进程回原队列尾保留剩余时间片）</text>
+</svg>

@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="580" viewBox="0 0 960 580">
+  <defs>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Source Han Sans CN", sans-serif; fill: #0f172a; }
+      .title { font-size: 22px; font-weight: 700; }
+      .subtitle { font-size: 14px; fill: #475569; }
+      .box-title { font-size: 15px; font-weight: 700; }
+      .box-sub { font-size: 13px; fill: #334155; }
+      .edge-label { font-size: 13px; font-weight: 600; fill: #1e293b; }
+      .badge { font-size: 12px; font-weight: 700; fill: #ffffff; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="580" fill="#ffffff" />
+
+  <!-- Title -->
+  <text x="480" y="34" text-anchor="middle" class="title">请求分页地址变换与缺页中断处理流程</text>
+
+  <!-- 1. Logical Address -->
+  <rect x="40" y="64" width="160" height="58" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="120" y="88" text-anchor="middle" class="box-title">逻辑地址</text>
+  <text x="120" y="109" text-anchor="middle" class="box-sub">页号 P | 页内偏移 d</text>
+
+  <!-- 2. Bounds check diamond -->
+  <polygon points="310,58 395,93 310,128 225,93" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+  <text x="310" y="90" text-anchor="middle" class="box-title">P &lt; 页表长度?</text>
+  <text x="310" y="108" text-anchor="middle" class="box-sub">越界检查</text>
+
+  <line x1="200" y1="93" x2="225" y2="93" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Out of bounds -->
+  <rect x="240" y="166" width="140" height="44" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+  <text x="310" y="193" text-anchor="middle" class="box-title" style="fill:#dc2626;">越界中断</text>
+  <line x1="310" y1="128" x2="310" y2="166" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)" />
+  <text x="322" y="152" class="edge-label" style="fill:#dc2626;">否</text>
+
+  <!-- 3. TLB lookup -->
+  <polygon points="520,58 605,93 520,128 435,93" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="520" y="90" text-anchor="middle" class="box-title">查快表 TLB</text>
+  <text x="520" y="108" text-anchor="middle" class="box-sub">命中否?</text>
+  <line x1="395" y1="93" x2="435" y2="93" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="415" y="84" text-anchor="middle" class="edge-label">是</text>
+
+  <!-- 4. Physical Address & Memory Access -->
+  <rect x="690" y="64" width="220" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+  <text x="800" y="88" text-anchor="middle" class="box-title" style="fill:#065f46;">形成物理地址 (f, d)</text>
+  <text x="800" y="109" text-anchor="middle" class="box-sub">置 A=1 (写则 M=1) → 访存</text>
+  <line x1="605" y1="93" x2="690" y2="93" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+  <text x="646" y="84" text-anchor="middle" class="edge-label" style="fill:#059669;">命中</text>
+
+  <!-- 5. Page Table Lookup -->
+  <rect x="435" y="166" width="170" height="54" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="2" />
+  <text x="520" y="190" text-anchor="middle" class="box-title">查内存页表</text>
+  <text x="520" y="210" text-anchor="middle" class="box-sub">读取页表项 P, f, A, M</text>
+  <line x1="520" y1="128" x2="520" y2="166" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="532" y="152" class="edge-label">未命中</text>
+
+  <!-- 6. Status bit P=1? -->
+  <polygon points="520,254 605,289 520,324 435,289" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+  <text x="520" y="286" text-anchor="middle" class="box-title">状态位 P = 1?</text>
+  <text x="520" y="304" text-anchor="middle" class="box-sub">在内存否?</text>
+  <line x1="520" y1="220" x2="520" y2="254" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- P=1 -> Update TLB -> Physical Address -->
+  <rect x="690" y="262" width="170" height="54" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="775" y="286" text-anchor="middle" class="box-title">更新快表 TLB</text>
+  <text x="775" y="306" text-anchor="middle" class="box-sub">写入 (P → f) 映射</text>
+  <line x1="605" y1="289" x2="690" y2="289" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+  <text x="646" y="280" text-anchor="middle" class="edge-label" style="fill:#059669;">P = 1</text>
+
+  <line x1="775" y1="262" x2="775" y2="122" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+
+  <!-- Page Fault Zone -->
+  <rect x="36" y="250" width="354" height="306" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5" stroke-dasharray="6 4" />
+  <rect x="48" y="238" width="130" height="24" rx="6" fill="#dc2626" />
+  <text x="113" y="254" text-anchor="middle" class="badge">缺页中断处理 (OS)</text>
+
+  <!-- P=0 -> Page Fault Trap -->
+  <rect x="210" y="264" width="160" height="50" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2" />
+  <text x="290" y="286" text-anchor="middle" class="box-title" style="fill:#dc2626;">触发缺页中断</text>
+  <text x="290" y="305" text-anchor="middle" class="box-sub">保护现场·查外存地址</text>
+  <line x1="435" y1="289" x2="370" y2="289" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)" />
+  <text x="404" y="280" text-anchor="middle" class="edge-label" style="fill:#dc2626;">P=0</text>
+
+  <!-- Free frame? -->
+  <polygon points="290,342 365,375 290,408 215,375" fill="#ffffff" stroke="#ca8a04" stroke-width="2" />
+  <text x="290" y="379" text-anchor="middle" class="box-title">有空闲物理块?</text>
+  <line x1="290" y1="314" x2="290" y2="342" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- No free frame -> Replace -->
+  <rect x="52" y="346" width="132" height="58" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="2" />
+  <text x="118" y="370" text-anchor="middle" class="box-title">页面置换</text>
+  <text x="118" y="390" text-anchor="middle" class="box-sub">选出牺牲页</text>
+  <line x1="215" y1="375" x2="184" y2="375" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)" />
+  <text x="200" y="366" text-anchor="middle" class="edge-label" style="fill:#dc2626;">无</text>
+
+  <!-- Dirty check M=1 -->
+  <rect x="52" y="426" width="132" height="54" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+  <text x="118" y="449" text-anchor="middle" class="box-title">若 M = 1 (脏页)</text>
+  <text x="118" y="469" text-anchor="middle" class="box-sub">先写回外存对换区</text>
+  <line x1="118" y1="404" x2="118" y2="426" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Load page from disk -->
+  <rect x="215" y="432" width="155" height="52" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+  <text x="292" y="454" text-anchor="middle" class="box-title">调入所需页面</text>
+  <text x="292" y="474" text-anchor="middle" class="box-sub">外存 → 物理块 f</text>
+
+  <line x1="290" y1="408" x2="290" y2="432" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+  <text x="302" y="424" class="edge-label" style="fill:#059669;">有</text>
+  <line x1="184" y1="455" x2="215" y2="455" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Update Page Table & Retry -->
+  <rect x="215" y="502" width="155" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+  <text x="292" y="522" text-anchor="middle" class="box-title" style="fill:#065f46;">更新页表 (P=1, f)</text>
+  <text x="292" y="538" text-anchor="middle" class="box-sub">清 M=0, 置 A=1</text>
+  <line x1="292" y1="484" x2="292" y2="502" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- Return & Restart instruction -->
+  <rect x="440" y="496" width="230" height="54" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="555" y="519" text-anchor="middle" class="box-title" style="fill:#1d4ed8;">返回原指令重新执行</text>
+  <text x="555" y="539" text-anchor="middle" class="box-sub">重新查 TLB / 页表完成访存</text>
+  <line x1="370" y1="524" x2="440" y2="524" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+
+  <!-- Arrow from retry back up to Logical Address / TLB -->
+  <path d="M 670 524 L 925 524 L 925 38 L 120 38 L 120 64" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrow-blue)" />
+  <text x="800" y="516" text-anchor="middle" class="edge-label" style="fill:#2563eb;">重启访存</text>
+</svg>

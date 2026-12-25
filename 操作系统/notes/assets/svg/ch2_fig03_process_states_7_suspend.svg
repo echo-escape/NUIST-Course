@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="460" viewBox="0 0 980 460">
+  <rect width="980" height="460" fill="#ffffff"/>
+  <defs>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#15803d"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#d97706"/>
+    </marker>
+  </defs>
+
+  <text x="32" y="38" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="22" font-weight="700" fill="#0f172a">图 2.3 引入挂起状态后的七状态转换图</text>
+
+  <!-- 内存驻留态（活动态）虚线框 -->
+  <rect x="275" y="62" width="675" height="218" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="295" y="88" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#1d4ed8">内存驻留态（活动态）</text>
+
+  <!-- 外存挂起态（静止态）虚线框：向左扩展，使标题完全位于箭头左侧 -->
+  <rect x="215" y="320" width="555" height="118" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="232" y="346" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="15" font-weight="700" fill="#b45309">外存挂起态（静止态）</text>
+
+  <!-- 节点 -->
+  <!-- 创建 -->
+  <rect x="30" y="136" width="116" height="52" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="88" y="168" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="16" font-weight="700" fill="#0f172a">创建</text>
+
+  <!-- 活动就绪 -->
+  <rect x="335" y="136" width="150" height="52" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="410" y="168" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="16" font-weight="700" fill="#1d4ed8">活动就绪</text>
+
+  <!-- 执行态 -->
+  <rect x="575" y="102" width="144" height="52" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="647" y="134" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="16" font-weight="700" fill="#047857">执行态</text>
+
+  <!-- 活动阻塞 -->
+  <rect x="575" y="206" width="144" height="52" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="647" y="238" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="16" font-weight="700" fill="#b91c1c">活动阻塞</text>
+
+  <!-- 终止 -->
+  <rect x="795" y="102" width="126" height="52" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="858" y="134" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="16" font-weight="700" fill="#0f172a">终止</text>
+
+  <!-- 静止就绪 (右移避开标题文字) -->
+  <rect x="355" y="366" width="150" height="52" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="430" y="398" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="16" font-weight="700" fill="#92400e">静止就绪</text>
+
+  <!-- 静止阻塞 -->
+  <rect x="575" y="366" width="144" height="52" rx="10" fill="#fee2e2" stroke="#c2410c" stroke-width="2"/>
+  <text x="647" y="398" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="16" font-weight="700" fill="#9a3412">静止阻塞</text>
+
+  <!-- 连线与标签 -->
+  <!-- 创建 -> 活动就绪 -->
+  <line x1="146" y1="162" x2="332" y2="162" stroke="#475569" stroke-width="2" marker-end="url(#arr-gray)"/>
+  <text x="228" y="152" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#475569">内存够：许可</text>
+
+  <!-- 创建 -> 静止就绪 -->
+  <polyline points="88,188 88,392 352,392" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#arr-orange)"/>
+  <text x="160" y="382" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#b45309">内存不足：许可</text>
+
+  <!-- 活动就绪 -> 执行态 (调度) -->
+  <line x1="485" y1="148" x2="572" y2="122" stroke="#15803d" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="524" y="122" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#15803d">调度</text>
+
+  <!-- 执行态 -> 活动就绪 (时间片完) -->
+  <line x1="575" y1="142" x2="488" y2="166" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="542" y="170" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#2563eb">时间片完</text>
+
+  <!-- 执行态 -> 终止 (释放) -->
+  <line x1="719" y1="128" x2="792" y2="128" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-gray)"/>
+  <text x="755" y="118" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#475569">释放</text>
+
+  <!-- 执行态 -> 活动阻塞 (请求事件) -->
+  <line x1="647" y1="154" x2="647" y2="203" stroke="#dc2626" stroke-width="2.2" marker-end="url(#arr-red)"/>
+  <text x="692" y="184" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#dc2626">请求事件</text>
+
+  <!-- 活动阻塞 -> 活动就绪 (唤醒) -->
+  <line x1="575" y1="228" x2="488" y2="180" stroke="#15803d" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="515" y="218" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#15803d">唤醒</text>
+
+  <!-- 活动就绪 <-> 静止就绪：x=405 与 x=455，均在标题文字右侧 (>380) -->
+  <line x1="405" y1="188" x2="405" y2="363" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-orange)"/>
+  <text x="383" y="302" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#b45309">挂起</text>
+
+  <line x1="455" y1="366" x2="455" y2="191" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="477" y="302" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#2563eb">激活</text>
+
+  <!-- 活动阻塞 <-> 静止阻塞 -->
+  <line x1="622" y1="258" x2="622" y2="363" stroke="#d97706" stroke-width="2.2" marker-end="url(#arr-orange)"/>
+  <text x="600" y="302" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#b45309">挂起</text>
+
+  <line x1="672" y1="366" x2="672" y2="261" stroke="#2563eb" stroke-width="2.2" marker-end="url(#arr-blue)"/>
+  <text x="694" y="302" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#2563eb">激活</text>
+
+  <!-- 静止阻塞 -> 静止就绪 (事件出现) -->
+  <line x1="575" y1="392" x2="508" y2="392" stroke="#15803d" stroke-width="2.2" marker-end="url(#arr-green)"/>
+  <text x="541" y="382" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#15803d">事件出现</text>
+
+  <!-- 执行态 -> 静止就绪 (运行中直接挂起) -->
+  <polyline points="719,144 754,144 754,430 475,430 475,421" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arr-orange)"/>
+  <text x="832" y="246" text-anchor="middle" font-family='"Noto Sans CJK SC", "Source Han Sans CN", sans-serif' font-size="13" font-weight="600" fill="#b45309">运行中直接挂起</text>
+</svg>

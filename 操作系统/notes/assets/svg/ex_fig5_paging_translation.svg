@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480">
+  <defs>
+    <style>
+      text { font-family: "Source Han Sans CN", "Noto Sans CJK SC", sans-serif; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <pattern id="hatch-io" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#000000" stroke-opacity="0.12" stroke-width="2"/>
+    </pattern>
+    <pattern id="hatch-os" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="8" height="8" fill="#E2E8F0"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94A3B8" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="960" height="480" fill="#FFFFFF"/>
+  <text x="480.0" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">题 5：分页系统地址变换过程图（逻辑地址 1023，页面大小 1 KB）</text>
+<text x="180" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">逻辑地址（十进制 1023）</text>
+<rect x="55" y="88" width="115" height="44" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+<text x="112" y="107" text-anchor="middle" font-size="12" fill="#1E3A8A">页号 P (6位)</text>
+<text x="112" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#1E3A8A">P = 0</text>
+<rect x="170" y="88" width="140" height="44" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+<text x="240" y="107" text-anchor="middle" font-size="12" fill="#78350F">页内偏移 W (10位)</text>
+<text x="240" y="124" text-anchor="middle" font-size="14" font-weight="700" fill="#78350F">W = 1023</text>
+<text x="180" y="218" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">页表寄存器（PTR）</text>
+<rect x="55" y="230" width="125" height="44" rx="4" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+<text x="117" y="249" text-anchor="middle" font-size="12" fill="#4C1D95">页表始址</text>
+<text x="117" y="266" text-anchor="middle" font-size="13" font-weight="700" fill="#4C1D95">F（内存基址）</text>
+<rect x="180" y="230" width="130" height="44" rx="4" fill="#F1F5F9" stroke="#475569" stroke-width="2"/>
+<text x="245" y="249" text-anchor="middle" font-size="12" fill="#334155">页表长度 L</text>
+<text x="245" y="266" text-anchor="middle" font-size="14" font-weight="700" fill="#0F172A">L = 4</text>
+<polygon points="420,145 488,185 420,225 352,185" fill="#FFF7ED" stroke="#EA580C" stroke-width="2"/>
+<text x="420" y="182" text-anchor="middle" font-size="13" font-weight="700" fill="#9A3412">越界比较</text>
+<text x="420" y="200" text-anchor="middle" font-size="12" fill="#9A3412">P ≥ L ?</text>
+<rect x="355" y="72" width="130" height="38" rx="6" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+<text x="420" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#B91C1C">产生越界中断</text>
+<line x1="420" y1="145" x2="420" y2="112" stroke="#DC2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+<text x="430" y="133" font-size="12" font-weight="700" fill="#DC2626">是 (P≥4)</text>
+<polyline points="112,132 112,185 350,185" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+<text x="225" y="177" text-anchor="middle" font-size="12" fill="#2563EB">送页号 P = 0</text>
+<polyline points="245,230 245,205 375,205" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+<circle cx="420" cy="296" r="18" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>
+<text x="420" y="302" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">+</text>
+<line x1="420" y1="225" x2="420" y2="276" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="410" y="255" text-anchor="end" font-size="12" font-weight="700" fill="#059669">否 (0&lt;4)</text>
+<polyline points="117,274 117,296 400,296" fill="none" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="210" y="314" text-anchor="middle" font-size="12" fill="#4C1D95">表项地址 = F + P</text>
+<text x="645" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">内存中的页表</text>
+<rect x="555" y="118" width="85" height="30" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+<rect x="640" y="118" width="95" height="30" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+<text x="597" y="138" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">页号</text>
+<text x="687" y="138" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1E293B">物理块号</text>
+<rect x="555" y="148" width="85" height="32" fill="#D1FAE5" stroke="#059669" stroke-width="2.2"/>
+<rect x="640" y="148" width="95" height="32" fill="#D1FAE5" stroke="#059669" stroke-width="2.2"/>
+<text x="597" y="169" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0F172A">0</text>
+<text x="687" y="169" text-anchor="middle" font-size="13.5" font-weight="700" fill="#065F46">2</text>
+<rect x="555" y="180" width="85" height="32" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+<rect x="640" y="180" width="95" height="32" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="597" y="201" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0F172A">1</text>
+<text x="687" y="201" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0F172A">4</text>
+<rect x="555" y="212" width="85" height="32" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+<rect x="640" y="212" width="95" height="32" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="597" y="233" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0F172A">2</text>
+<text x="687" y="233" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0F172A">6</text>
+<rect x="555" y="244" width="85" height="32" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+<rect x="640" y="244" width="95" height="32" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+<text x="597" y="265" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0F172A">3</text>
+<text x="687" y="265" text-anchor="middle" font-size="13.5" font-weight="500" fill="#0F172A">7</text>
+<polyline points="438,296 510,296 510,164 553,164" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="478" y="314" text-anchor="middle" font-size="12" fill="#334155">检索第 0 项</text>
+<text x="710" y="356" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">物理地址寄存器</text>
+<rect x="555" y="368" width="140" height="46" rx="4" fill="#D1FAE5" stroke="#059669" stroke-width="2"/>
+<text x="625" y="387" text-anchor="middle" font-size="12" fill="#065F46">物理块号 (6位)</text>
+<text x="625" y="405" text-anchor="middle" font-size="14" font-weight="700" fill="#065F46">块号 = 2</text>
+<rect x="695" y="368" width="170" height="46" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+<text x="780" y="387" text-anchor="middle" font-size="12" fill="#78350F">块内偏移 W (10位)</text>
+<text x="780" y="405" text-anchor="middle" font-size="14" font-weight="700" fill="#78350F">W = 1023</text>
+<polyline points="735,164 785,164 785,326 625,326 625,366" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="795" y="240" font-size="12" font-weight="600" fill="#059669">读出块号 2</text>
+<polyline points="240,132 240,148 330,148 330,446 780,446 780,416" fill="none" stroke="#D97706" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#arrow)"/>
+<text x="530" y="438" text-anchor="middle" font-size="12" font-weight="600" fill="#B45309">页内偏移 W = 1023 直接拼入块内地址</text>
+<rect x="55" y="368" width="255" height="46" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+<text x="182" y="388" text-anchor="middle" font-size="12.5" font-weight="700" fill="#166534">合成物理地址（十进制）</text>
+<text x="182" y="406" text-anchor="middle" font-size="13" font-weight="700" fill="#15803D">2 × 1024 + 1023 = 3071</text>
+</svg>

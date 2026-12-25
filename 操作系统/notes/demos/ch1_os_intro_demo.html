@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 1 章 操作系统引论 · 交互式机制演示</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a;
+      --muted: #475569; --blue: #2563eb; --green: #059669; --amber: #d97706;
+      --red: #dc2626; --purple: #7c3aed;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans CJK SC", system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: #1e293b; color: #fff; padding: 18px 24px; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .container { max-width: 1080px; margin: 20px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn { padding: 10px 16px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; color: var(--text); }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .panel.active { display: block; }
+    .controls { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; padding: 12px; background: #f1f5f9; border-radius: 8px; }
+    button.btn { padding: 8px 14px; border: 1px solid var(--blue); background: var(--blue); color: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    button.btn.secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    .timeline-row { display: flex; align-items: center; margin: 10px 0; gap: 10px; }
+    .row-label { width: 52px; font-weight: 700; font-size: 14px; }
+    .bar-track { flex: 1; display: flex; height: 38px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #f8fafc; }
+    .seg { display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #fff; border-right: 1px solid rgba(255,255,255,0.3); }
+    .seg.idle { background: #e2e8f0; color: #475569; }
+    .seg.io { background: var(--amber); }
+    .seg.a { background: var(--blue); }
+    .seg.b { background: var(--green); }
+    .seg.c { background: var(--purple); }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+    .stat-box { padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+    .stat-box .val { font-size: 20px; font-weight: 700; color: var(--blue); }
+    .mode-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .zone { padding: 16px; border-radius: 10px; border: 2px solid var(--border); }
+    .zone.user { background: #eff6ff; border-color: #93c5fd; }
+    .zone.kernel { background: #fef2f2; border-color: #fca5a5; }
+    .zone.active-zone { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25); }
+    .zone.kernel.active-zone { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25); }
+    .step-list { list-style: none; padding: 0; margin: 12px 0 0; }
+    .step-list li { padding: 8px 12px; margin-bottom: 6px; border-radius: 6px; border: 1px solid var(--border); background: #fff; font-size: 14px; }
+    .step-list li.current { border-color: var(--blue); background: #dbeafe; font-weight: 600; }
+    .arch-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .arch-card { padding: 14px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; background: #f8fafc; }
+    .arch-card.selected { border-color: var(--blue); background: #eff6ff; }
+    .detail-box { margin-top: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>第 1 章 操作系统引论 · 交互式机制演示</h1>
+  <p>单道/多道/分时运行对比 · 双重工作模式与系统调用轨迹 · 四种内核结构对比</p>
+</header>
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('timeline', this)">1. 单道 / 多道 / 分时对比</button>
+    <button class="tab-btn" onclick="switchTab('trap', this)">2. 双重模式与陷入单步追踪</button>
+    <button class="tab-btn" onclick="switchTab('arch', this)">3. 内核结构对比</button>
+  </div>
+
+  <!-- Tab 1 -->
+  <div id="tab-timeline" class="panel active">
+    <div class="controls">
+      <span>运行模式：</span>
+      <button class="btn" onclick="renderTimeline('single')">单道批处理</button>
+      <button class="btn" onclick="renderTimeline('multi')">多道批处理</button>
+      <button class="btn" onclick="renderTimeline('ts')">分时系统（时间片轮转）</button>
+    </div>
+    <div id="tl-desc" style="margin-bottom:10px;font-size:14px;color:#334155;"></div>
+    <div class="timeline-row">
+      <div class="row-label">CPU</div>
+      <div id="tl-cpu" class="bar-track"></div>
+    </div>
+    <div class="timeline-row">
+      <div class="row-label">I/O</div>
+      <div id="tl-io" class="bar-track"></div>
+    </div>
+    <div id="tl-stats" class="stat-grid"></div>
+  </div>
+
+  <!-- Tab 2 -->
+  <div id="tab-trap" class="panel">
+    <div class="controls">
+      <span>触发事件：</span>
+      <select id="trap-event" onchange="resetTrap()" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);">
+        <option value="syscall">系统调用：read(fd, buf, n)</option>
+        <option value="exception">软件异常：除零错误 / 缺页</option>
+        <option value="interrupt">外部中断：磁盘 I/O 完成</option>
+      </select>
+      <button class="btn" onclick="nextTrapStep()">下一步</button>
+      <button class="btn secondary" onclick="resetTrap()">重置</button>
+      <span id="mode-badge" style="margin-left:auto;font-weight:700;padding:4px 10px;border-radius:6px;background:#dbeafe;color:#1d4ed8;">Mode Bit = 1 (用户态)</span>
+    </div>
+    <div class="mode-stage">
+      <div id="zone-user" class="zone user active-zone">
+        <strong>用户态（目态 / Mode Bit = 1）</strong>
+        <p id="user-msg" style="font-size:14px;margin:8px 0 0;">当前执行用户态非特权指令，仅可访问用户地址空间。</p>
+      </div>
+      <div id="zone-kernel" class="zone kernel">
+        <strong>内核态（管态 / Mode Bit = 0）</strong>
+        <p id="kernel-msg" style="font-size:14px;margin:8px 0 0;">等待硬件陷入或外部中断触发进入内核。</p>
+      </div>
+    </div>
+    <ul id="trap-steps" class="step-list"></ul>
+  </div>
+
+  <!-- Tab 3 -->
+  <div id="tab-arch" class="panel">
+    <div class="arch-cards">
+      <div class="arch-card selected" onclick="selectArch('mono', this)"><strong>1. 模块化 / 大内核</strong><br/><span style="font-size:13px;color:#475569;">核心服务同处内核态</span></div>
+      <div class="arch-card" onclick="selectArch('layer', this)"><strong>2. 分层式结构</strong><br/><span style="font-size:13px;color:#475569;">自底向上严格单向依赖</span></div>
+      <div class="arch-card" onclick="selectArch('micro', this)"><strong>3. 微内核结构</strong><br/><span style="font-size:13px;color:#475569;">C/S 模式 + IPC 消息</span></div>
+      <div class="arch-card" onclick="selectArch('exo', this)"><strong>4. 外核结构</strong><br/><span style="font-size:13px;color:#475569;">物理隔离 + 用户态库 OS</span></div>
+    </div>
+    <div id="arch-detail" class="detail-box"></div>
+  </div>
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+const TL_DATA = {
+  single: {
+    desc: '单道批处理：程序 A 发起 I/O 后 CPU 只能原地等待，直到 A 全部结束才轮到程序 B。',
+    total: 12,
+    cpu: [
+      { cls: 'a', w: 2, label: 'A' }, { cls: 'idle', w: 3, label: '空闲' }, { cls: 'a', w: 1, label: 'A' },
+      { cls: 'b', w: 2, label: 'B' }, { cls: 'idle', w: 3, label: '空闲' }, { cls: 'b', w: 1, label: 'B' }
+    ],
+    io: [
+      { cls: 'idle', w: 2, label: '' }, { cls: 'io', w: 3, label: 'A I/O' }, { cls: 'idle', w: 3, label: '' },
+      { cls: 'io', w: 3, label: 'B I/O' }, { cls: 'idle', w: 1, label: '' }
+    ],
+    stats: [['总完成时间', '12 单位'], ['CPU 利用率', '50% (6/12)'], ['平均响应/交互', '无交互能力']]
+  },
+  multi: {
+    desc: '多道批处理：A 阻塞等待 I/O 时 CPU 立即切换到 B、C 执行，CPU 与 I/O 设备并行重叠工作。',
+    total: 8,
+    cpu: [
+      { cls: 'a', w: 2, label: 'A' }, { cls: 'b', w: 2, label: 'B' }, { cls: 'c', w: 1, label: 'C' },
+      { cls: 'a', w: 1, label: 'A' }, { cls: 'b', w: 1, label: 'B' }, { cls: 'c', w: 1, label: 'C' }
+    ],
+    io: [
+      { cls: 'idle', w: 2, label: '' }, { cls: 'io', w: 3, label: 'A I/O' },
+      { cls: 'io', w: 2, label: 'B/C I/O' }, { cls: 'idle', w: 1, label: '' }
+    ],
+    stats: [['总完成时间', '8 单位'], ['CPU 利用率', '100% (8/8)'], ['主要局限', '无主动交互，长作业等待']]
+  },
+  ts: {
+    desc: '分时系统：以固定时间片（如 1 单位）在 A、B、C 间快速轮转，使每个终端用户都能及时获得响应。',
+    total: 9,
+    cpu: [
+      { cls: 'a', w: 1, label: 'A' }, { cls: 'b', w: 1, label: 'B' }, { cls: 'c', w: 1, label: 'C' },
+      { cls: 'a', w: 1, label: 'A' }, { cls: 'b', w: 1, label: 'B' }, { cls: 'c', w: 1, label: 'C' },
+      { cls: 'a', w: 1, label: 'A' }, { cls: 'b', w: 1, label: 'B' }, { cls: 'idle', w: 1, label: '切换' }
+    ],
+    io: [
+      { cls: 'idle', w: 3, label: '' }, { cls: 'io', w: 2, label: '终端输入' },
+      { cls: 'io', w: 2, label: '终端回显' }, { cls: 'idle', w: 2, label: '' }
+    ],
+    stats: [['时间片大小', '1 单位'], ['用户首次响应', '1~3 单位内'], ['核心目标', '及时性、交互性与独立性']]
+  }
+};
+
+function renderTimeline(mode) {
+  const d = TL_DATA[mode];
+  document.getElementById('tl-desc').textContent = d.desc;
+  document.getElementById('tl-cpu').innerHTML = d.cpu.map(s => `<div class="seg ${s.cls}" style="flex:${s.w}">${s.label}</div>`).join('');
+  document.getElementById('tl-io').innerHTML = d.io.map(s => `<div class="seg ${s.cls}" style="flex:${s.w}">${s.label}</div>`).join('');
+  document.getElementById('tl-stats').innerHTML = d.stats.map(([k, v]) => `<div class="stat-box"><div style="font-size:13px;color:#475569;">${k}</div><div class="val">${v}</div></div>`).join('');
+}
+
+const TRAP_SCENARIOS = {
+  syscall: [
+    { zone: 'user', mode: '1 (用户态)', u: '应用程序把参数与系统调用号放入寄存器/栈，执行陷入指令 (trap/syscall)。', k: '等待陷入触发。' },
+    { zone: 'kernel', mode: '0 (内核态)', u: '已挂起当前用户指令流。', k: '硬件自动把 Mode Bit 置 0，保存 PC/PSW，按系统调用号查陷入表进入内核入口。' },
+    { zone: 'kernel', mode: '0 (内核态)', u: '等待内核读取文件数据。', k: '内核校验参数与权限，执行磁盘/缓冲区特权读取，把数据写入用户缓冲区。' },
+    { zone: 'user', mode: '1 (用户态)', u: '恢复现场并把 Mode Bit 置回 1，从系统调用下一条指令继续执行并取得返回值。', k: '特权返回指令执行完毕，已退出内核态。' }
+  ],
+  exception: [
+    { zone: 'user', mode: '1 (用户态)', u: '用户程序执行某条指令时触发同步异常（如除数为 0 或访问缺页地址）。', k: '等待硬件捕获异常。' },
+    { zone: 'kernel', mode: '0 (内核态)', u: '当前指令被中止。', k: '硬件保存当前断点 PC，切至 Mode Bit = 0，跳转到对应异常处理例程。' },
+    { zone: 'kernel', mode: '0 (内核态)', u: '等待 OS 裁决。', k: '若为缺页则调入页面后重试；若为非法算术/越权访问则向进程发送信号或终止进程。' },
+    { zone: 'user', mode: '1 (用户态)', u: '若可恢复（如缺页处理完成），返回用户态重新执行原指令。', k: '已退出内核态。' }
+  ],
+  interrupt: [
+    { zone: 'user', mode: '1 (用户态)', u: '当前用户进程正常计算中（与即将到来的磁盘中断异步无关）。', k: '磁盘控制器完成 DMA 传输后向 CPU 发出中断请求信号。' },
+    { zone: 'kernel', mode: '0 (内核态)', u: '当前指令执行完后被硬件暂停，现场保存。', k: 'CPU 响应中断，Mode Bit ← 0，保存断点 PC/PSW，查中断向量表进入中断服务程序。' },
+    { zone: 'kernel', mode: '0 (内核态)', u: '等待调度决定。', k: '内核唤醒原先等待该磁盘 I/O 的进程（置为就绪态），检查是否需要重新调度。' },
+    { zone: 'user', mode: '1 (用户态)', u: '中断返回，Mode Bit ← 1，恢复就绪进程现场继续运行。', k: '中断处理完毕。' }
+  ]
+};
+
+let trapIdx = 0;
+function resetTrap() {
+  trapIdx = 0;
+  renderTrap();
+}
+function nextTrapStep() {
+  const ev = document.getElementById('trap-event').value;
+  if (trapIdx < TRAP_SCENARIOS[ev].length - 1) trapIdx++;
+  renderTrap();
+}
+function renderTrap() {
+  const ev = document.getElementById('trap-event').value;
+  const steps = TRAP_SCENARIOS[ev];
+  const cur = steps[trapIdx];
+  document.getElementById('zone-user').classList.toggle('active-zone', cur.zone === 'user');
+  document.getElementById('zone-kernel').classList.toggle('active-zone', cur.zone === 'kernel');
+  document.getElementById('user-msg').textContent = cur.u;
+  document.getElementById('kernel-msg').textContent = cur.k;
+  const badge = document.getElementById('mode-badge');
+  badge.textContent = 'Mode Bit = ' + cur.mode;
+  badge.style.background = cur.zone === 'user' ? '#dbeafe' : '#fee2e2';
+  badge.style.color = cur.zone === 'user' ? '#1d4ed8' : '#dc2626';
+  document.getElementById('trap-steps').innerHTML = steps.map((s, i) =>
+    `<li class="${i === trapIdx ? 'current' : ''}">步骤 ${i + 1} [${s.mode}]：${s.zone === 'user' ? s.u : s.k}</li>`
+  ).join('');
+}
+
+const ARCH_INFO = {
+  mono: { title: '模块化 / 可加载内核模块 (LKM)', pros: '模块接口清晰、内核内部直接函数调用、运行效率高（Linux / Windows / Solaris 采用）。', cons: '各模块同处内核地址空间，单模块缺陷可能波及整个内核稳定性。', switchCost: '1 次陷入内核 + 1 次返回用户态（共 2 次模式切换）' },
+  layer: { title: '分层式结构（如 THE / Multics）', pros: '高层只依赖紧邻底层，逐层调试验证容易、结构清晰、易维护扩充。', cons: '一次系统调用可能穿越多层接口，传递参数与层次跨越带来明显运行开销。', switchCost: '跨态 2 次，但内核内部需逐层调用' },
+  micro: { title: '微内核结构（如 Mach）', pros: '内核体积极小、机制与策略分离、高可靠性与强可移植性、天然适配分布式系统。', cons: '文件/设备等服务运行在用户态，完成一次请求往往需要多次 IPC 消息传递与上下文/模式切换，运行效率较低。', switchCost: '客户端 → 微内核 → 服务进程 → 微内核 → 客户端（典型需 4 次跨态与多次消息拷贝）' },
+  exo: { title: '外核结构（如 Aegis）', pros: '外核仅负责物理资源的安全隔离与复用，应用可通过用户态库 OS 定制专属抽象与调度策略。', cons: '库 OS 实现复杂，应用兼容性不如传统通用 OS。', switchCost: '由用户态库 OS 直接管理，减少传统 OS 抽象层开销' }
+};
+
+function selectArch(key, el) {
+  document.querySelectorAll('.arch-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const d = ARCH_INFO[key];
+  document.getElementById('arch-detail').innerHTML = `
+    <h3 style="margin:0 0 8px;">${d.title}</h3>
+    <p style="margin:4px 0;"><strong>主要优点：</strong>${d.pros}</p>
+    <p style="margin:4px 0;"><strong>主要局限：</strong>${d.cons}</p>
+    <p style="margin:4px 0;"><strong>典型服务请求开销：</strong>${d.switchCost}</p>
+  `;
+}
+
+renderTimeline('single');
+resetTrap();
+selectArch('mono', document.querySelector('.arch-card'));
+</script>
+</body>
+</html>

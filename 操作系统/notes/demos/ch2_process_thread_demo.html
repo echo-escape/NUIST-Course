@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第 2 章 进程的描述与控制 · 交互式机制演示</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --border: #cbd5e1; --text: #0f172a;
+      --blue: #2563eb; --green: #059669; --amber: #d97706; --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Noto Sans CJK SC", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: #1e293b; color: #fff; padding: 18px 24px; }
+    header h1 { margin: 0 0 6px; font-size: 20px; }
+    header p { margin: 0; font-size: 13px; color: #cbd5e1; }
+    .container { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn { padding: 10px 16px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .panel.active { display: block; }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; padding: 12px; background: #f1f5f9; border-radius: 8px; }
+    button.btn { padding: 7px 13px; border: 1px solid var(--blue); background: var(--blue); color: #fff; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    button.btn.warn { background: var(--amber); border-color: var(--amber); }
+    button.btn.err { background: var(--red); border-color: var(--red); }
+    button.btn.ok { background: var(--green); border-color: var(--green); }
+    button.btn.sec { background: #fff; color: var(--text); border-color: var(--border); }
+    .queue-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 12px; }
+    .q-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #f8fafc; min-height: 110px; }
+    .q-box h4 { margin: 0 0 8px; font-size: 14px; }
+    .pcb-chip { display: inline-block; padding: 4px 10px; margin: 3px; border-radius: 6px; font-size: 13px; font-weight: 700; background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+    .log-box { margin-top: 14px; padding: 10px 14px; background: #0f172a; color: #e2e8f0; border-radius: 8px; font-family: monospace; font-size: 13px; max-height: 160px; overflow-y: auto; }
+    .trace-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    .trace-table th, .trace-table td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+    .trace-table th { background: #f1f5f9; }
+    .model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
+    .card { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: #f8fafc; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>第 2 章 进程的描述与控制 · 交互式机制演示</h1>
+  <p>七状态原语与 PCB 队列变迁 · 并发不可再现性交叉推演 · ULT/KLT 线程映射模型对比</p>
+</header>
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('states', this)">1. 七状态与控制原语模拟</button>
+    <button class="tab-btn" onclick="switchTab('race', this)">2. 并发不可再现性推演</button>
+    <button class="tab-btn" onclick="switchTab('threads', this)">3. 线程模型行为对比</button>
+  </div>
+
+  <!-- Tab 1 -->
+  <div id="tab-states" class="panel active">
+    <div class="controls">
+      <label>目标进程：
+        <select id="proc-select" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border);">
+          <option value="P1">P1</option>
+          <option value="P2">P2</option>
+          <option value="P3">P3</option>
+        </select>
+      </label>
+      <button class="btn ok" onclick="act('dispatch')">调度 (就绪→执行)</button>
+      <button class="btn" onclick="act('timeout')">时间片完 (执行→就绪)</button>
+      <button class="btn err" onclick="act('block')">Block 原语 (执行→活动阻塞)</button>
+      <button class="btn ok" onclick="act('wakeup')">Wakeup 原语 (阻塞→就绪)</button>
+      <button class="btn warn" onclick="act('suspend')">Suspend 挂起</button>
+      <button class="btn" onclick="act('active')">Active 激活</button>
+      <button class="btn sec" onclick="resetProcs()">重置初始态</button>
+    </div>
+    <div class="queue-grid" id="queues"></div>
+    <div class="log-box" id="proc-log"></div>
+  </div>
+
+  <!-- Tab 2 -->
+  <div id="tab-race" class="panel">
+    <div class="controls">
+      <span>初始值 N = 5；程序 A 执行 <code>N := N + 1</code>，程序 B 执行 <code>print(N); N := 0</code>。选择交叉顺序：</span>
+      <button class="btn" onclick="runRace(1)">顺序 1：A 先于 B</button>
+      <button class="btn" onclick="runRace(2)">顺序 2：B 先于 A</button>
+      <button class="btn err" onclick="runRace(3)">顺序 3：A 插在 B 两句之间</button>
+    </div>
+    <table class="trace-table">
+      <thead><tr><th>步序</th><th>执行进程</th><th>执行动作</th><th>当前共享变量 N</th><th>输出记录</th></tr></thead>
+      <tbody id="race-body"></tbody>
+    </table>
+    <p id="race-summary" style="margin-top:12px;font-weight:700;"></p>
+  </div>
+
+  <!-- Tab 3 -->
+  <div id="tab-threads" class="panel">
+    <div class="controls">
+      <span>模拟场景：</span>
+      <button class="btn err" onclick="simThread('block')">进程内线程 T1 发起阻塞系统调用</button>
+      <button class="btn ok" onclick="simThread('smp')">进程在 2 核 CPU 上同时运行 T1、T2</button>
+      <button class="btn" onclick="simThread('switch')">同一进程内 T1 切换至 T2</button>
+    </div>
+    <div class="model-grid" id="thread-result"></div>
+  </div>
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+
+const STATE_NAMES = [
+  ['run', '执行态 (Running)'],
+  ['ready', '活动就绪 (Ready)'],
+  ['blocked', '活动阻塞 (Blocked)'],
+  ['sready', '静止就绪 (Suspended Ready)'],
+  ['sblocked', '静止阻塞 (Suspended Blocked)']
+];
+
+let procs = {};
+function resetProcs() {
+  procs = { P1: 'run', P2: 'ready', P3: 'blocked' };
+  document.getElementById('proc-log').innerHTML = '已重置：P1=执行态，P2=活动就绪，P3=活动阻塞。';
+  renderQueues();
+}
+function logMsg(msg) {
+  const box = document.getElementById('proc-log');
+  box.innerHTML = msg + '<br/>' + box.innerHTML;
+}
+function act(op) {
+  const p = document.getElementById('proc-select').value;
+  const st = procs[p];
+  if (op === 'dispatch') {
+    if (st !== 'ready') return logMsg(`[拒绝] ${p} 当前不在“活动就绪”态，无法被调度。`);
+    for (const k of Object.keys(procs)) {
+      if (procs[k] === 'run') { procs[k] = 'ready'; logMsg(`[抢占] 原执行进程 ${k} 退回活动就绪。`); }
+    }
+    procs[p] = 'run';
+    logMsg(`[调度] ${p}：活动就绪 → 执行态。`);
+  } else if (op === 'timeout') {
+    if (st !== 'run') return logMsg(`[拒绝] 仅执行态进程可因时间片完退回就绪。`);
+    procs[p] = 'ready';
+    logMsg(`[时间片完] ${p}：执行态 → 活动就绪。`);
+  } else if (op === 'block') {
+    if (st !== 'run') return logMsg(`[拒绝] Block 原语只能由正在执行的进程主动调用。`);
+    procs[p] = 'blocked';
+    logMsg(`[Block 原语] ${p}：执行态 → 活动阻塞（插入阻塞队列）。`);
+  } else if (op === 'wakeup') {
+    if (st === 'blocked') { procs[p] = 'ready'; logMsg(`[Wakeup 原语] ${p}：活动阻塞 → 活动就绪。`); }
+    else if (st === 'sblocked') { procs[p] = 'sready'; logMsg(`[事件出现] ${p}：静止阻塞 → 静止就绪（仍在对换区）。`); }
+    else logMsg(`[拒绝] ${p} 当前不在阻塞态。`);
+  } else if (op === 'suspend') {
+    if (st === 'ready' || st === 'run') { procs[p] = 'sready'; logMsg(`[Suspend 原语] ${p}：${st} → 静止就绪（换出到外存）。`); }
+    else if (st === 'blocked') { procs[p] = 'sblocked'; logMsg(`[Suspend 原语] ${p}：活动阻塞 → 静止阻塞（换出到外存）。`); }
+    else logMsg(`[拒绝] ${p} 已处于静止态。`);
+  } else if (op === 'active') {
+    if (st === 'sready') { procs[p] = 'ready'; logMsg(`[Active 原语] ${p}：静止就绪 → 活动就绪（调入内存）。`); }
+    else if (st === 'sblocked') { procs[p] = 'blocked'; logMsg(`[Active 原语] ${p}：静止阻塞 → 活动阻塞（调入内存）。`); }
+    else logMsg(`[拒绝] ${p} 当前未挂起。`);
+  }
+  renderQueues();
+}
+function renderQueues() {
+  document.getElementById('queues').innerHTML = STATE_NAMES.map(([key, label]) => {
+    const chips = Object.keys(procs).filter(k => procs[k] === key)
+      .map(k => `<span class="pcb-chip">PCB(${k})</span>`).join('');
+    return `<div class="q-box"><h4>${label}</h4>${chips || '<span style="color:#94a3b8;font-size:13px;">(空)</span>'}</div>`;
+  }).join('');
+}
+
+function runRace(mode) {
+  let N = 5;
+  let rows = [];
+  if (mode === 1) {
+    rows.push([1, 'A', 'N := N + 1', ++N, '—']);
+    rows.push([2, 'B', 'print(N)', N, '输出 ' + N]);
+    rows.push([3, 'B', 'N := 0', N = 0, '—']);
+    document.getElementById('race-summary').textContent = '结果序列（A执行后、输出、最终N）：6, 6, 0';
+  } else if (mode === 2) {
+    rows.push([1, 'B', 'print(N)', N, '输出 ' + N]);
+    rows.push([2, 'B', 'N := 0', N = 0, '—']);
+    rows.push([3, 'A', 'N := N + 1', ++N, '—']);
+    document.getElementById('race-summary').textContent = '结果序列（初始读值输出、B清零后、最终N）：5, 0, 1';
+  } else {
+    rows.push([1, 'B', 'print(N)', N, '输出 ' + N]);
+    rows.push([2, 'A', 'N := N + 1', ++N, '—']);
+    rows.push([3, 'B', 'N := 0', N = 0, '—']);
+    document.getElementById('race-summary').textContent = '结果序列（B输出、A加1后、B清零后）：5, 6, 0（相同输入下结果不可再现！）';
+  }
+  document.getElementById('race-body').innerHTML = rows.map(r =>
+    `<tr><td>${r[0]}</td><td>${r[1]}</td><td><code>${r[2]}</code></td><td>${r[3]}</td><td>${r[4]}</td></tr>`
+  ).join('');
+}
+
+const THREAD_SCENARIOS = {
+  block: [
+    ['多对一模型 (M:1 / 纯 ULT)', '所有用户线程共享唯一 KLT。T1 阻塞系统调用会导致唯一 KLT 阻塞，同进程 T2/T3 全部被迫暂停！'],
+    ['一对一模型 (1:1 / KLT)', '每个 ULT 绑定独立 KLT。T1 阻塞时内核可立即调度同进程的 T2/T3 继续运行。'],
+    ['多对多模型 (M:N)', 'T1 阻塞使其绑定的 KLT 阻塞，但其余 ULT 仍可由剩余 KLT 继续调度执行。']
+  ],
+  smp: [
+    ['多对一模型 (M:1 / 纯 ULT)', '内核只看到 1 个 KLT，同一时刻最多只能跑在 1 个 CPU 核上，无法利用多核并行。'],
+    ['一对一模型 (1:1 / KLT)', '内核可将 KLT1 与 KLT2 同时分派到 2 个物理核心真正并行执行。'],
+    ['多对多模型 (M:N)', '只要 N ≥ 2，内核可将 2 个 KLT 分派到多核上并行运行。']
+  ],
+  switch: [
+    ['多对一模型 (M:1 / 纯 ULT)', '由用户态线程库直接修改寄存器与栈指针完成切换，无需陷入内核态，切换极快。'],
+    ['一对一模型 (1:1 / KLT)', '虽共享进程地址空间（不切换页表），但线程调度与切换仍需从用户态陷入内核态完成。'],
+    ['多对多模型 (M:N)', '用户态绑在同一 KLT 内的线程可在用户态快速切换；跨 KLT 调度由内核协调。']
+  ]
+};
+function simThread(sc) {
+  document.getElementById('thread-result').innerHTML = THREAD_SCENARIOS[sc].map(([title, desc]) =>
+    `<div class="card"><h4 style="margin:0 0 8px;color:#1d4ed8;">${title}</h4><p style="margin:0;font-size:14px;">${desc}</p></div>`
+  ).join('');
+}
+
+resetProcs();
+runRace(1);
+simThread('block');
+</script>
+</body>
+</html>

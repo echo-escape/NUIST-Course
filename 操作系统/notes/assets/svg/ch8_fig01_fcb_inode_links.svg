@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480">
+  <rect width="960" height="480" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#16A34A"/>
+    </marker>
+    <marker id="arr-o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA580C"/>
+    </marker>
+  </defs>
+
+  <text x="480" y="36" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="22" font-weight="700" fill="#0F172A">FCB 瘦身（目录项 + inode）与硬链接 / 软链接对比</text>
+
+  <!-- Left Panel: FCB slimming -->
+  <rect x="25" y="65" width="420" height="385" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="235" y="95" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#0F172A">1. FCB 分离为“目录项 + 索引节点”</text>
+
+  <rect x="55" y="118" width="360" height="60" rx="6" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="235" y="143" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#991B1B">传统 FCB（如 64 B / 项）</text>
+  <text x="235" y="165" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#7F1D1D">文件名 | 权限 | 长度 | 时间 | 物理块地址</text>
+
+  <line x1="235" y1="178" x2="235" y2="225" stroke="#334155" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="248" y="207" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#334155">分离文件名与属性</text>
+
+  <rect x="55" y="232" width="155" height="72" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="132" y="259" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#1E3A8A">目录项（16 B）</text>
+  <text x="132" y="282" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#1E40AF">文件名 14B + 节点号 2B</text>
+
+  <line x1="210" y1="268" x2="258" y2="268" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-b)"/>
+
+  <rect x="260" y="232" width="155" height="72" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="337" y="259" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#166534">磁盘 inode</text>
+  <text x="337" y="282" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#14532D">属性 / 块指针 / count</text>
+
+  <rect x="55" y="335" width="360" height="82" rx="6" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/>
+  <text x="235" y="362" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#334155">1 KB 盘块容量对比（640 个文件）</text>
+  <text x="235" y="384" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#475569">无 inode：16 项/块 → 40 块（平均读盘 20 次）</text>
+  <text x="235" y="404" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#15803D">有 inode：64 项/块 → 10 块（平均读盘 5 次）</text>
+
+  <!-- Right Panel: Hard Link vs Soft Link -->
+  <rect x="465" y="65" width="470" height="385" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="700" y="95" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#0F172A">2. 硬链接 vs 符号链接（软链接）</text>
+
+  <!-- Dir entries -->
+  <rect x="490" y="130" width="150" height="54" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="565" y="153" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#1E3A8A">/dirA/f1</text>
+  <text x="565" y="173" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#1E40AF">inode #42</text>
+
+  <rect x="490" y="218" width="150" height="54" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="565" y="241" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#166534">/dirB/f2 (硬链接)</text>
+  <text x="565" y="261" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#14532D">同指向 inode #42</text>
+
+  <rect x="490" y="330" width="150" height="54" rx="6" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.5"/>
+  <text x="565" y="353" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#9A3412">/dirC/f3 (软链接)</text>
+  <text x="565" y="373" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#C2410C">inode #88 (LINK)</text>
+
+  <!-- Target inodes -->
+  <rect x="705" y="160" width="205" height="80" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="807" y="187" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="700" fill="#14532D">inode #42</text>
+  <text x="807" y="208" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#166534">链接计数 count = 2</text>
+  <text x="807" y="228" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#166534">指向同一组文件数据块</text>
+
+  <rect x="705" y="322" width="205" height="72" rx="8" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.8"/>
+  <text x="807" y="348" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="700" fill="#9A3412">inode #88（LINK 文件）</text>
+  <text x="807" y="370" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#C2410C">内容为路径名 "/dirA/f1"</text>
+  <text x="807" y="387" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#7C2D12">删原文件则悬空</text>
+
+  <!-- Arrows -->
+  <path d="M 640 157 L 703 185" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 640 245 L 703 215" fill="none" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-g)"/>
+  <line x1="640" y1="357" x2="703" y2="357" stroke="#EA580C" stroke-width="2" marker-end="url(#arr-o)"/>
+
+  <!-- Path lookup arrow from LINK to /dirA/f1 -->
+  <path d="M 807 322 L 807 278 L 672 278 L 672 142 L 642 142" fill="none" stroke="#EA580C" stroke-width="1.8" stroke-dasharray="6,4" marker-end="url(#arr-o)"/>
+  <text x="740" y="272" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" font-weight="600" fill="#C2410C">按路径再次查找</text>
+</svg>

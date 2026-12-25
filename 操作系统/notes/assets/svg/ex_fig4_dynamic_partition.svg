@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">
+  <defs>
+    <style>
+      text { font-family: "Source Han Sans CN", "Noto Sans CJK SC", sans-serif; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <pattern id="hatch-io" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#000000" stroke-opacity="0.12" stroke-width="2"/>
+    </pattern>
+    <pattern id="hatch-os" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="8" height="8" fill="#E2E8F0"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94A3B8" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="980" height="520" fill="#FFFFFF"/>
+  <text x="490.0" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">题 4：动态分区分配（640K，高端 40K 为 OS）— 首次适应 vs 最佳适应</text>
+<text x="155" y="72" font-size="13.5" font-weight="700" fill="#334155">前 8 步（作业1~5 申请与回收）两种算法完全一致：</text>
+<text x="155" y="152" font-size="13.5" font-weight="700" fill="#2563EB">首次适应算法（FF）— 优先低址空闲区（步骤 9 起分歧）</text>
+<text x="155" y="340" font-size="13.5" font-weight="700" fill="#059669">最佳适应算法（BF）— 优先最小够用空闲区（步骤 9 起分歧）</text>
+<text x="143" y="104" text-anchor="end" font-size="13" font-weight="500" fill="#475569">步骤 8 后（共同）</text>
+<rect x="155.0" y="82" width="170.79999999999998" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="240.39999999999998" y="97" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">作业5</text>
+<text x="240.39999999999998" y="111" text-anchor="middle" font-size="10.5" fill="#1E3A8A">140K</text>
+<rect x="325.79999999999995" y="82" width="183.0" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="417.29999999999995" y="97" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="417.29999999999995" y="111" text-anchor="middle" font-size="10.5" fill="#64748B">150K</text>
+<rect x="508.8" y="82" width="244.0" height="34" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="630.8" y="97" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">作业4</text>
+<text x="630.8" y="111" text-anchor="middle" font-size="10.5" fill="#4C1D95">200K</text>
+<rect x="752.8" y="82" width="134.2" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="819.9" y="97" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="819.9" y="111" text-anchor="middle" font-size="10.5" fill="#64748B">110K</text>
+<rect x="887.0" y="82" width="48.8" height="34" fill="url(#hatch-os)" stroke="#475569" stroke-width="1.3"/>
+<text x="911.4" y="97" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">OS</text>
+<text x="911.4" y="110" text-anchor="middle" font-size="9.5" fill="#0F172A">40K</text>
+<text x="155.0" y="129" text-anchor="middle" font-size="10" fill="#64748B">0K</text>
+<text x="325.79999999999995" y="129" text-anchor="middle" font-size="10" fill="#64748B">140K</text>
+<text x="508.8" y="129" text-anchor="middle" font-size="10" fill="#64748B">290K</text>
+<text x="752.8" y="129" text-anchor="middle" font-size="10" fill="#64748B">490K</text>
+<text x="887.0" y="129" text-anchor="middle" font-size="10" fill="#64748B">600K</text>
+<text x="935.8" y="129" text-anchor="middle" font-size="10" fill="#64748B">640K</text>
+<text x="143" y="184" text-anchor="end" font-size="13" font-weight="500" fill="#475569">FF · 步骤9 申请60K</text>
+<rect x="155.0" y="162" width="170.79999999999998" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="240.39999999999998" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">作业5</text>
+<text x="240.39999999999998" y="191" text-anchor="middle" font-size="10.5" fill="#1E3A8A">140K</text>
+<rect x="325.79999999999995" y="162" width="73.2" height="34" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="362.4" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">作业6</text>
+<text x="362.4" y="191" text-anchor="middle" font-size="10.5" fill="#065F46">60K</text>
+<rect x="399.0" y="162" width="109.8" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="453.9" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="453.9" y="191" text-anchor="middle" font-size="10.5" fill="#64748B">90K</text>
+<rect x="508.8" y="162" width="244.0" height="34" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="630.8" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">作业4</text>
+<text x="630.8" y="191" text-anchor="middle" font-size="10.5" fill="#4C1D95">200K</text>
+<rect x="752.8" y="162" width="134.2" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="819.9" y="177" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="819.9" y="191" text-anchor="middle" font-size="10.5" fill="#64748B">110K</text>
+<rect x="887.0" y="162" width="48.8" height="34" fill="url(#hatch-os)" stroke="#475569" stroke-width="1.3"/>
+<text x="911.4" y="177" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">OS</text>
+<text x="911.4" y="190" text-anchor="middle" font-size="9.5" fill="#0F172A">40K</text>
+<text x="143" y="238" text-anchor="end" font-size="13" font-weight="500" fill="#475569">FF · 步骤10 申请50K</text>
+<rect x="155.0" y="216" width="170.79999999999998" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="240.39999999999998" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">作业5</text>
+<text x="240.39999999999998" y="245" text-anchor="middle" font-size="10.5" fill="#1E3A8A">140K</text>
+<rect x="325.79999999999995" y="216" width="73.2" height="34" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="362.4" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">作业6</text>
+<text x="362.4" y="245" text-anchor="middle" font-size="10.5" fill="#065F46">60K</text>
+<rect x="399.0" y="216" width="61.0" height="34" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="429.5" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350F">作业7</text>
+<text x="429.5" y="245" text-anchor="middle" font-size="10.5" fill="#78350F">50K</text>
+<rect x="460.0" y="216" width="48.8" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="484.4" y="231" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="484.4" y="244" text-anchor="middle" font-size="9.5" fill="#64748B">40K</text>
+<rect x="508.8" y="216" width="244.0" height="34" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="630.8" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">作业4</text>
+<text x="630.8" y="245" text-anchor="middle" font-size="10.5" fill="#4C1D95">200K</text>
+<rect x="752.8" y="216" width="134.2" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="819.9" y="231" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="819.9" y="245" text-anchor="middle" font-size="10.5" fill="#64748B">110K</text>
+<rect x="887.0" y="216" width="48.8" height="34" fill="url(#hatch-os)" stroke="#475569" stroke-width="1.3"/>
+<text x="911.4" y="231" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">OS</text>
+<text x="911.4" y="244" text-anchor="middle" font-size="9.5" fill="#0F172A">40K</text>
+<text x="143" y="292" text-anchor="end" font-size="13" font-weight="700" fill="#0F172A">FF · 最终结果</text>
+<rect x="155.0" y="270" width="170.79999999999998" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+<text x="240.39999999999998" y="285" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">作业5</text>
+<text x="240.39999999999998" y="299" text-anchor="middle" font-size="10.5" fill="#1E3A8A">140K</text>
+<rect x="325.79999999999995" y="270" width="73.2" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="362.4" y="285" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="362.4" y="299" text-anchor="middle" font-size="10.5" fill="#64748B">60K</text>
+<rect x="399.0" y="270" width="61.0" height="34" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+<text x="429.5" y="285" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350F">作业7</text>
+<text x="429.5" y="299" text-anchor="middle" font-size="10.5" fill="#78350F">50K</text>
+<rect x="460.0" y="270" width="48.8" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="484.4" y="285" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="484.4" y="298" text-anchor="middle" font-size="9.5" fill="#64748B">40K</text>
+<rect x="508.8" y="270" width="244.0" height="34" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+<text x="630.8" y="285" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">作业4</text>
+<text x="630.8" y="299" text-anchor="middle" font-size="10.5" fill="#4C1D95">200K</text>
+<rect x="752.8" y="270" width="134.2" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="819.9" y="285" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="819.9" y="299" text-anchor="middle" font-size="10.5" fill="#64748B">110K</text>
+<rect x="887.0" y="270" width="48.8" height="34" fill="url(#hatch-os)" stroke="#475569" stroke-width="2"/>
+<text x="911.4" y="285" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">OS</text>
+<text x="911.4" y="298" text-anchor="middle" font-size="9.5" fill="#0F172A">40K</text>
+<text x="155.0" y="317" text-anchor="middle" font-size="10" fill="#64748B">0K</text>
+<text x="325.79999999999995" y="317" text-anchor="middle" font-size="10" fill="#64748B">140K</text>
+<text x="399.0" y="317" text-anchor="middle" font-size="10" fill="#64748B">200K</text>
+<text x="460.0" y="317" text-anchor="middle" font-size="10" fill="#64748B">250K</text>
+<text x="508.8" y="317" text-anchor="middle" font-size="10" fill="#64748B">290K</text>
+<text x="752.8" y="317" text-anchor="middle" font-size="10" fill="#64748B">490K</text>
+<text x="887.0" y="317" text-anchor="middle" font-size="10" fill="#64748B">600K</text>
+<text x="935.8" y="317" text-anchor="middle" font-size="10" fill="#64748B">640K</text>
+<text x="143" y="372" text-anchor="end" font-size="13" font-weight="500" fill="#475569">BF · 步骤9 申请60K</text>
+<rect x="155.0" y="350" width="170.79999999999998" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="240.39999999999998" y="365" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">作业5</text>
+<text x="240.39999999999998" y="379" text-anchor="middle" font-size="10.5" fill="#1E3A8A">140K</text>
+<rect x="325.79999999999995" y="350" width="183.0" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="417.29999999999995" y="365" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="417.29999999999995" y="379" text-anchor="middle" font-size="10.5" fill="#64748B">150K</text>
+<rect x="508.8" y="350" width="244.0" height="34" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="630.8" y="365" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">作业4</text>
+<text x="630.8" y="379" text-anchor="middle" font-size="10.5" fill="#4C1D95">200K</text>
+<rect x="752.8" y="350" width="73.2" height="34" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="789.4" y="365" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">作业6</text>
+<text x="789.4" y="379" text-anchor="middle" font-size="10.5" fill="#065F46">60K</text>
+<rect x="826.0" y="350" width="61.0" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="856.5" y="365" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="856.5" y="379" text-anchor="middle" font-size="10.5" fill="#64748B">50K</text>
+<rect x="887.0" y="350" width="48.8" height="34" fill="url(#hatch-os)" stroke="#475569" stroke-width="1.3"/>
+<text x="911.4" y="365" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">OS</text>
+<text x="911.4" y="378" text-anchor="middle" font-size="9.5" fill="#0F172A">40K</text>
+<text x="143" y="426" text-anchor="end" font-size="13" font-weight="500" fill="#475569">BF · 步骤10 申请50K</text>
+<rect x="155.0" y="404" width="170.79999999999998" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
+<text x="240.39999999999998" y="419" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">作业5</text>
+<text x="240.39999999999998" y="433" text-anchor="middle" font-size="10.5" fill="#1E3A8A">140K</text>
+<rect x="325.79999999999995" y="404" width="183.0" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="417.29999999999995" y="419" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="417.29999999999995" y="433" text-anchor="middle" font-size="10.5" fill="#64748B">150K</text>
+<rect x="508.8" y="404" width="244.0" height="34" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
+<text x="630.8" y="419" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">作业4</text>
+<text x="630.8" y="433" text-anchor="middle" font-size="10.5" fill="#4C1D95">200K</text>
+<rect x="752.8" y="404" width="73.2" height="34" fill="#D1FAE5" stroke="#059669" stroke-width="1.3"/>
+<text x="789.4" y="419" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">作业6</text>
+<text x="789.4" y="433" text-anchor="middle" font-size="10.5" fill="#065F46">60K</text>
+<rect x="826.0" y="404" width="61.0" height="34" fill="#FEF3C7" stroke="#D97706" stroke-width="1.3"/>
+<text x="856.5" y="419" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350F">作业7</text>
+<text x="856.5" y="433" text-anchor="middle" font-size="10.5" fill="#78350F">50K</text>
+<rect x="887.0" y="404" width="48.8" height="34" fill="url(#hatch-os)" stroke="#475569" stroke-width="1.3"/>
+<text x="911.4" y="419" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">OS</text>
+<text x="911.4" y="432" text-anchor="middle" font-size="9.5" fill="#0F172A">40K</text>
+<text x="143" y="480" text-anchor="end" font-size="13" font-weight="700" fill="#0F172A">BF · 最终结果</text>
+<rect x="155.0" y="458" width="170.79999999999998" height="34" fill="#DBEAFE" stroke="#2563EB" stroke-width="2"/>
+<text x="240.39999999999998" y="473" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">作业5</text>
+<text x="240.39999999999998" y="487" text-anchor="middle" font-size="10.5" fill="#1E3A8A">140K</text>
+<rect x="325.79999999999995" y="458" width="183.0" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="417.29999999999995" y="473" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="417.29999999999995" y="487" text-anchor="middle" font-size="10.5" fill="#64748B">150K</text>
+<rect x="508.8" y="458" width="244.0" height="34" fill="#EDE9FE" stroke="#7C3AED" stroke-width="2"/>
+<text x="630.8" y="473" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">作业4</text>
+<text x="630.8" y="487" text-anchor="middle" font-size="10.5" fill="#4C1D95">200K</text>
+<rect x="752.8" y="458" width="73.2" height="34" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4,2"/>
+<text x="789.4" y="473" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">空闲</text>
+<text x="789.4" y="487" text-anchor="middle" font-size="10.5" fill="#64748B">60K</text>
+<rect x="826.0" y="458" width="61.0" height="34" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+<text x="856.5" y="473" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350F">作业7</text>
+<text x="856.5" y="487" text-anchor="middle" font-size="10.5" fill="#78350F">50K</text>
+<rect x="887.0" y="458" width="48.8" height="34" fill="url(#hatch-os)" stroke="#475569" stroke-width="2"/>
+<text x="911.4" y="473" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0F172A">OS</text>
+<text x="911.4" y="486" text-anchor="middle" font-size="9.5" fill="#0F172A">40K</text>
+<text x="155.0" y="505" text-anchor="middle" font-size="10" fill="#64748B">0K</text>
+<text x="325.79999999999995" y="505" text-anchor="middle" font-size="10" fill="#64748B">140K</text>
+<text x="508.8" y="505" text-anchor="middle" font-size="10" fill="#64748B">290K</text>
+<text x="752.8" y="505" text-anchor="middle" font-size="10" fill="#64748B">490K</text>
+<text x="826.0" y="505" text-anchor="middle" font-size="10" fill="#64748B">550K</text>
+<text x="887.0" y="505" text-anchor="middle" font-size="10" fill="#64748B">600K</text>
+<text x="935.8" y="505" text-anchor="middle" font-size="10" fill="#64748B">640K</text>
+</svg>

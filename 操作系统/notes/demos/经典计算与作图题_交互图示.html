@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>操作系统经典计算与作图题 · 交互图示</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-muted: #f1f5f9;
+      --border: #cbd5e1;
+      --fg: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #3b82f6;
+      --c2: #10b981;
+      --c3: #f59e0b;
+      --c4: #8b5cf6;
+      --c5: #f43f5e;
+      --ok: #16a34a;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Source Han Sans CN", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px 24px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .subtitle {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .subbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      min-height: 32px;
+      font-size: 13px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button {
+      cursor: pointer;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      background: var(--card-muted);
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    button:hover { color: var(--fg); border-color: #94a3b8; }
+    button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+    .stage {
+      width: 100%;
+      overflow-x: auto;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .stage svg { display: block; width: 100%; max-width: 840px; height: auto; margin: 0 auto; }
+    input[type="range"] { width: 180px; accent-color: var(--primary); vertical-align: middle; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>操作系统经典计算与作图题 · 离线交互图示</h1>
+    <p class="subtitle">点击上方题号切换矢量图示，可调节算法口径、动态分区步进或逻辑地址查看实时变换结果。</p>
+    <div id="tabs" class="tabs"></div>
+    <div id="subbar" class="subbar"></div>
+    <div id="stage" class="stage"></div>
+  </div>
+
+  <script>
+    const TABS = [
+      { id: 'q1', label: '题1 多道时序' },
+      { id: 'q2', label: '题2 进程调度' },
+      { id: 'q4', label: '题4 动态分区' },
+      { id: 'q5', label: '题5 分页变换' },
+      { id: 'q6', label: '题6 页面置换' },
+      { id: 'q7', label: '题7 磁盘调度' },
+    ];
+
+    const state = {
+      tab: 'q1',
+      q1Mode: 'multi_pre',
+      q4Step: 11,
+      q5Addr: 1023,
+      q6Algo: 'FIFO',
+      q7Algo: 'SCAN',
+    };
+
+    const C = {
+      fg: '#0f172a',
+      muted: '#475569',
+      border: '#cbd5e1',
+      card: '#f8fafc',
+      c1: '#3b82f6',
+      c2: '#10b981',
+      c3: '#f59e0b',
+      c4: '#8b5cf6',
+      c5: '#f43f5e',
+      ok: '#16a34a',
+      err: '#dc2626',
+    };
+
+    function renderTabs() {
+      const el = document.getElementById('tabs');
+      el.innerHTML = TABS.map(t =>
+        `<button data-tab="${t.id}" class="${state.tab === t.id ? 'active' : ''}">${t.label}</button>`
+      ).join('');
+      el.querySelectorAll('button').forEach(b => {
+        b.onclick = () => { state.tab = b.dataset.tab; render(); };
+      });
+    }
+
+    function renderQ1() {
+      const modes = [
+        { id: 'uni', label: '单道 (260ms)' },
+        { id: 'multi_pre', label: '多道·抢占 (190ms)' },
+        { id: 'multi_non', label: '多道·非抢占 (180ms)' },
+      ];
+      document.getElementById('subbar').innerHTML = `
+        <div class="btn-group">
+          ${modes.map(m => `<button data-m="${m.id}" class="${state.q1Mode === m.id ? 'active' : ''}">${m.label}</button>`).join('')}
+        </div>
+        <span class="mono">A(30/40/10) · B(60/30/10) · C(20/40/20)</span>
+      `;
+      document.querySelectorAll('#subbar button').forEach(b => {
+        b.onclick = () => { state.q1Mode = b.dataset.m; render(); };
+      });
+
+      const data = {
+        uni: {
+          total: 260,
+          cpu: [['A',0,30],['A',70,80],['B',80,140],['B',170,180],['C',180,200],['C',240,260]],
+          io: [['A',30,70],['B',140,170],['C',200,240]],
+          note: '单道串行：CPU 与 I/O 互不重叠，总耗时 260 ms'
+        },
+        multi_pre: {
+          total: 190,
+          cpu: [['A',0,30],['B',30,70],['A',70,80],['B',80,100],['C',100,120],['B',130,140],['C',170,190]],
+          io: [['A',30,70],['B',100,130],['C',130,170]],
+          note: '多道抢占（教材常用口径）：70ms 时 A 抢占 B，总耗时 190 ms（节省 70 ms）'
+        },
+        multi_non: {
+          total: 180,
+          cpu: [['A',0,30],['B',30,90],['A',90,100],['C',100,120],['B',120,130],['C',160,180]],
+          io: [['A',30,70],['B',90,120],['C',120,160]],
+          note: '多道非抢占（参考口径）：B 连续跑完 60ms，总耗时 180 ms（节省 80 ms）'
+        }
+      }[state.q1Mode];
+
+      const col = { A: C.c1, B: C.c2, C: C.c3 };
+      const W = 740, H = 180, x0 = 68, sc = 2.38;
+      let s = `<svg viewBox="0 0 ${W} ${H}">`;
+      s += `<text x="${x0}" y="18" font-size="12.5" fill="${C.muted}">${data.note}</text>`;
+      s += `<text x="${x0-10}" y="60" text-anchor="end" font-size="12.5" font-weight="700" fill="${C.fg}">CPU</text>`;
+      s += `<text x="${x0-10}" y="104" text-anchor="end" font-size="12.5" font-weight="700" fill="${C.fg}">I/O</text>`;
+      s += `<rect x="${x0}" y="38" width="${260*sc}" height="32" fill="${C.card}" stroke="${C.border}" rx="3"/>`;
+      s += `<rect x="${x0}" y="82" width="${260*sc}" height="32" fill="${C.card}" stroke="${C.border}" rx="3"/>`;
+      for (let t = 0; t <= 260; t += 20) {
+        const gx = x0 + t * sc;
+        s += `<line x1="${gx}" y1="38" x2="${gx}" y2="118" stroke="#e2e8f0" stroke-dasharray="2,2"/>`;
+        s += `<text x="${gx}" y="134" text-anchor="middle" font-size="11" fill="${C.muted}">${t}</text>`;
+      }
+      data.cpu.forEach(([p, a, b]) => {
+        const x = x0 + a * sc, w = (b - a) * sc;
+        s += `<rect x="${x}" y="38" width="${w}" height="32" fill="${col[p]}" fill-opacity="0.24" stroke="${col[p]}" stroke-width="1.5" rx="2"/>`;
+        s += `<text x="${x+w/2}" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.fg}">${w>=32?`${p}(${b-a})`:p}</text>`;
+      });
+      data.io.forEach(([p, a, b]) => {
+        const x = x0 + a * sc, w = (b - a) * sc;
+        s += `<rect x="${x}" y="82" width="${w}" height="32" fill="${col[p]}" fill-opacity="0.16" stroke="${col[p]}" stroke-width="1.5" stroke-dasharray="4,2" rx="2"/>`;
+        s += `<text x="${x+w/2}" y="102" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.fg}">${p}-IO(${b-a})</text>`;
+      });
+      const ex = x0 + data.total * sc;
+      s += `<line x1="${ex}" y1="32" x2="${ex}" y2="120" stroke="${C.err}" stroke-width="2"/>`;
+      s += `<text x="${Math.min(ex+6, W-75)}" y="160" font-size="12.5" font-weight="700" fill="${C.err}">结束: ${data.total} ms</text>`;
+      s += `</svg>`;
+      document.getElementById('stage').innerHTML = s;
+    }
+
+    function renderQ2() {
+      document.getElementById('subbar').innerHTML = `
+        <span style="color:var(--muted)">进程：A(0,3) B(2,6) C(4,4) D(6,5) E(8,2)</span>
+        <span class="mono">右侧数值：平均周转时间 / 平均带权周转时间</span>
+      `;
+      const col = { A: C.c1, B: C.c2, C: C.c3, D: C.c4, E: C.c5 };
+      const rows = [
+        ['1. FCFS', [['A',0,3],['B',3,9],['C',9,13],['D',13,18],['E',18,20]], '8.60 / 2.56'],
+        ['2. 非抢占 SJF', [['A',0,3],['B',3,9],['E',9,11],['C',11,15],['D',15,20]], '7.60 / 1.84'],
+        ['3. 抢占 SJF', [['A',0,3],['B',3,4],['C',4,8],['E',8,10],['B',10,15],['D',15,20]], '7.20 / 1.59'],
+        ['4. HRRN', [['A',0,3],['B',3,9],['C',9,13],['E',13,15],['D',15,20]], '8.00 / 2.14'],
+        ['5. RR (q=1)', [['A',0,2],['B',2,3],['A',3,4],['B',4,5],['C',5,6],['B',6,7],['D',7,8],['C',8,9],['B',9,10],['E',10,11],['D',11,12],['C',12,13],['B',13,14],['E',14,15],['D',15,16],['C',16,17],['B',17,18],['D',18,20]], '10.80 / 2.71'],
+        ['6. 非抢占 FB', [['A',0,3],['B',3,4],['C',4,5],['B',5,7],['D',7,8],['E',8,9],['C',9,11],['D',11,13],['E',13,14],['B',14,17],['C',17,18],['D',18,20]], '10.40 / 2.56'],
+        ['7. 立即抢占 FB', [['A',0,2],['B',2,3],['A',3,4],['C',4,5],['B',5,6],['D',6,7],['C',7,8],['E',8,9],['B',9,10],['D',10,12],['C',12,13],['E',13,14],['B',14,17],['D',17,19],['C',19,20]], '10.80 / 2.69'],
+      ];
+      const W = 760, H = 278, x0 = 112, sc = 26.5;
+      let s = `<svg viewBox="0 0 ${W} ${H}">`;
+      for (let t = 0; t <= 20; t++) {
+        const gx = x0 + t * sc;
+        s += `<line x1="${gx}" y1="6" x2="${gx}" y2="246" stroke="#e2e8f0"/>`;
+        s += `<text x="${gx}" y="264" text-anchor="middle" font-size="11" fill="${C.muted}">${t}</text>`;
+      }
+      rows.forEach(([name, segs, stat], i) => {
+        const y = 8 + i * 34;
+        s += `<text x="${x0-10}" y="${y+18}" text-anchor="end" font-size="12" font-weight="600" fill="${C.fg}">${name}</text>`;
+        segs.forEach(([p, a, b]) => {
+          const x = x0 + a * sc, w = (b - a) * sc;
+          s += `<rect x="${x}" y="${y}" width="${w}" height="26" fill="${col[p]}" fill-opacity="0.25" stroke="${col[p]}" stroke-width="1.2"/>`;
+          s += `<text x="${x+w/2}" y="${y+17}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.fg}">${p}</text>`;
+        });
+        s += `<text x="${x0+20*sc+12}" y="${y+18}" font-size="11.5" font-family="monospace" fill="${C.muted}">${stat}</text>`;
+      });
+      s += `</svg>`;
+      document.getElementById('stage').innerHTML = s;
+    }
+
+    function simMem(algo, upTo) {
+      const ops = [
+        ['alloc','作业1',130],['alloc','作业2',60],['alloc','作业3',100],['free','作业2',60],
+        ['alloc','作业4',200],['free','作业3',100],['free','作业1',130],['alloc','作业5',140],
+        ['alloc','作业6',60],['alloc','作业7',50],['free','作业6',60]
+      ];
+      let segs = [[0, 600, null], [600, 40, 'OS']];
+      for (let k = 0; k < upTo; k++) {
+        const [op, name, sz] = ops[k];
+        if (op === 'alloc') {
+          const cands = segs.map((s, i) => ({ i, st: s[0], sz: s[1], o: s[2] })).filter(x => x.o === null && x.sz >= sz);
+          if (algo === 'BF') cands.sort((a, b) => a.sz - b.sz || a.st - b.st);
+          const pick = cands[0];
+          const rep = [[pick.st, sz, name]];
+          if (pick.sz > sz) rep.push([pick.st + sz, pick.sz - sz, null]);
+          segs.splice(pick.i, 1, ...rep);
+        } else {
+          segs.forEach(s => { if (s[2] === name) s[2] = null; });
+          const m = [];
+          segs.forEach(s => {
+            if (m.length && m[m.length-1][2] === null && s[2] === null) m[m.length-1][1] += s[1];
+            else m.push([...s]);
+          });
+          segs = m;
+        }
+      }
+      return { segs, desc: upTo === 0 ? '初始状态（0~600K 空闲，600~640K OS）' : `步骤 ${upTo}：${ops[upTo-1][1]}${ops[upTo-1][0]==='alloc'?'申请':'释放'} ${ops[upTo-1][2]}K` };
+    }
+
+    function renderQ4() {
+      const ff = simMem('FF', state.q4Step);
+      const bf = simMem('BF', state.q4Step);
+      document.getElementById('subbar').innerHTML = `
+        <label style="color:var(--muted)">
+          步进滑块 (0~11)：
+          <input id="q4r" type="range" min="0" max="11" value="${state.q4Step}"/>
+        </label>
+        <span style="font-weight:600">${ff.desc}</span>
+      `;
+      document.getElementById('q4r').oninput = (e) => { state.q4Step = +e.target.value; render(); };
+
+      const colMap = { '作业1': C.c1, '作业2': C.c2, '作业3': C.c3, '作业4': C.c4, '作业5': C.c1, '作业6': C.c2, '作业7': C.c3 };
+      const W = 740, H = 205, x0 = 72, sc = 1.0;
+      let s = `<svg viewBox="0 0 ${W} ${H}">`;
+      [['FF 首次', 26, ff.segs], ['BF 最佳', 116, bf.segs]].forEach(([label, y, segs]) => {
+        s += `<text x="${x0-10}" y="${y+25}" text-anchor="end" font-size="12.5" font-weight="700" fill="${C.fg}">${label}</text>`;
+        segs.forEach(([st, sz, o]) => {
+          const x = x0 + st * sc, w = sz * sc;
+          const isOS = o === 'OS', isFree = o === null;
+          const fill = isOS ? '#94a3b8' : (isFree ? C.card : colMap[o]);
+          const op = isOS ? '0.35' : (isFree ? '1' : '0.24');
+          const stroke = isOS ? '#334155' : (isFree ? '#94a3b8' : colMap[o]);
+          const dash = isFree ? 'stroke-dasharray="4,2"' : '';
+          s += `<rect x="${x}" y="${y}" width="${w}" height="42" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="1.4" ${dash}/>`;
+          s += `<text x="${x+w/2}" y="${y+18}" text-anchor="middle" font-size="11" font-weight="700" fill="${isFree?C.muted:C.fg}">${o || '空闲'}</text>`;
+          s += `<text x="${x+w/2}" y="${y+33}" text-anchor="middle" font-size="10.5" fill="${C.muted}">${sz}K</text>`;
+        });
+        [0, ...segs.map(g => g[0] + g[1])].forEach(b => {
+          s += `<text x="${x0 + b * sc}" y="${y+58}" text-anchor="middle" font-size="10" fill="${C.muted}">${b}</text>`;
+        });
+      });
+      s += `</svg>`;
+      document.getElementById('stage').innerHTML = s;
+    }
+
+    function renderQ5() {
+      const addrs = [1023, 2500, 3500, 4500];
+      document.getElementById('subbar').innerHTML = `
+        <div class="btn-group">
+          <span style="color:var(--muted)">逻辑地址：</span>
+          ${addrs.map(a => `<button data-a="${a}" class="${state.q5Addr === a ? 'active' : ''}">${a}${a===4500?' (越界)':''}</button>`).join('')}
+        </div>
+        <span class="mono">页面大小 = 1024 B · 页表长度 L = 4</span>
+      `;
+      document.querySelectorAll('#subbar button').forEach(b => {
+        b.onclick = () => { state.q5Addr = +b.dataset.a; render(); };
+      });
+
+      const pt = [2, 4, 6, 7];
+      const P = Math.floor(state.q5Addr / 1024);
+      const Woff = state.q5Addr % 1024;
+      const oob = P >= 4;
+      const B = oob ? null : pt[P];
+      const PA = oob ? null : B * 1024 + Woff;
+
+      const W = 740, H = 232;
+      let s = `<svg viewBox="0 0 ${W} ${H}">`;
+      s += `<text x="102" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">逻辑地址 ${state.q5Addr}</text>`;
+      s += `<rect x="20" y="26" width="74" height="36" rx="4" fill="${C.c1}" fill-opacity="0.22" stroke="${C.c1}" stroke-width="1.6"/>`;
+      s += `<text x="57" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">P = ${P}</text>`;
+      s += `<rect x="94" y="26" width="90" height="36" rx="4" fill="${C.c3}" fill-opacity="0.22" stroke="${C.c3}" stroke-width="1.6"/>`;
+      s += `<text x="139" y="48" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">W = ${Woff}</text>`;
+
+      s += `<text x="102" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">页表寄存器 PTR</text>`;
+      s += `<rect x="20" y="118" width="78" height="34" rx="4" fill="${C.c4}" fill-opacity="0.2" stroke="${C.c4}" stroke-width="1.5"/>`;
+      s += `<text x="59" y="139" text-anchor="middle" font-size="11.5" font-weight="600" fill="${C.fg}">始址 F</text>`;
+      s += `<rect x="98" y="118" width="86" height="34" rx="4" fill="${C.card}" stroke="${C.border}" stroke-width="1.5"/>`;
+      s += `<text x="141" y="139" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.fg}">长度 L = 4</text>`;
+
+      const cmpCol = oob ? C.err : C.ok;
+      s += `<polygon points="292,58 348,88 292,118 236,88" fill="${cmpCol}" fill-opacity="0.14" stroke="${cmpCol}" stroke-width="1.8"/>`;
+      s += `<text x="292" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">P ≥ 4 ?</text>`;
+      s += `<polyline points="57,62 57,88 234,88" fill="none" stroke="${C.c1}" stroke-width="1.8"/>`;
+      s += `<polyline points="141,118 141,102 260,102" fill="none" stroke="${C.muted}" stroke-width="1.4"/>`;
+
+      s += `<rect x="240" y="8" width="104" height="28" rx="5" fill="${C.err}" fill-opacity="${oob?0.26:0.08}" stroke="${C.err}" stroke-width="${oob?2:1}"/>`;
+      s += `<text x="292" y="26" text-anchor="middle" font-size="12" font-weight="700" fill="${oob?C.err:C.muted}">越界中断</text>`;
+      s += `<line x1="292" y1="58" x2="292" y2="38" stroke="${oob?C.err:C.border}" stroke-width="${oob?2.2:1.2}"/>`;
+
+      const ptx = 415, pty = 26;
+      s += `<text x="${ptx+65}" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">内存中的页表</text>`;
+      pt.forEach((blk, idx) => {
+        const y = pty + idx * 28;
+        const active = !oob && idx === P;
+        s += `<rect x="${ptx}" y="${y}" width="55" height="28" fill="${active?C.ok:C.card}" fill-opacity="${active?0.24:1}" stroke="${active?C.ok:C.border}" stroke-width="${active?2:1}"/>`;
+        s += `<rect x="${ptx+55}" y="${y}" width="75" height="28" fill="${active?C.ok:C.card}" fill-opacity="${active?0.24:1}" stroke="${active?C.ok:C.border}" stroke-width="${active?2:1}"/>`;
+        s += `<text x="${ptx+27}" y="${y+18}" text-anchor="middle" font-size="12" font-weight="${active?700:500}" fill="${C.fg}">页 ${idx}</text>`;
+        s += `<text x="${ptx+92}" y="${y+18}" text-anchor="middle" font-size="12" font-weight="${active?700:500}" fill="${C.fg}">块 ${blk}</text>`;
+      });
+
+      if (!oob) {
+        const rowY = pty + P * 28 + 14;
+        s += `<polyline points="292,118 292,138 380,138 380,${rowY} ${ptx-2},${rowY}" fill="none" stroke="${C.ok}" stroke-width="2"/>`;
+        s += `<polyline points="${ptx+130},${rowY} 605,${rowY} 605,154 480,154 480,170" fill="none" stroke="${C.ok}" stroke-width="2"/>`;
+        s += `<polyline points="139,62 139,74 214,74 214,218 605,218 605,208" fill="none" stroke="${C.c3}" stroke-width="1.8" stroke-dasharray="4,2"/>`;
+        s += `<rect x="420" y="170" width="120" height="38" rx="4" fill="${C.ok}" fill-opacity="0.22" stroke="${C.ok}" stroke-width="1.8"/>`;
+        s += `<text x="480" y="193" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">块号 = ${B}</text>`;
+        s += `<rect x="540" y="170" width="130" height="38" rx="4" fill="${C.c3}" fill-opacity="0.22" stroke="${C.c3}" stroke-width="1.8"/>`;
+        s += `<text x="605" y="193" text-anchor="middle" font-size="12" font-weight="700" fill="${C.fg}">W = ${Woff}</text>`;
+        s += `<text x="20" y="195" font-size="13" font-weight="700" fill="${C.ok}">物理地址 = ${B}×1024 + ${Woff} = ${PA}</text>`;
+      } else {
+        s += `<text x="20" y="195" font-size="13" font-weight="700" fill="${C.err}">页号 P = 4 ≥ 页表长度 4 → 触发越界中断，转换中止</text>`;
+      }
+      s += `</svg>`;
+      document.getElementById('stage').innerHTML = s;
+    }
+
+    function simPage(algo, M) {
+      const refs = [4,3,2,1,4,3,5,4,3,2,1,5];
+      const frames = [], order = [], hist = [];
+      let faults = 0;
+      refs.forEach(p => {
+        const hit = frames.includes(p);
+        if (hit) {
+          if (algo === 'LRU') { order.splice(order.indexOf(p), 1); order.push(p); }
+        } else {
+          faults++;
+          if (frames.length < M) { frames.push(p); order.push(p); }
+          else { const ev = order.shift(); frames[frames.indexOf(ev)] = p; order.push(p); }
+        }
+        hist.push({ p, f: [...frames], flt: !hit });
+      });
+      return { hist, faults };
+    }
+
+    function renderQ6() {
+      document.getElementById('subbar').innerHTML = `
+        <div class="btn-group">
+          ${['FIFO','LRU'].map(a => `<button data-a="${a}" class="${state.q6Algo === a ? 'active' : ''}">${a} 算法</button>`).join('')}
+        </div>
+        <span style="color:var(--muted)">${state.q6Algo==='FIFO'?'FIFO：M=3 缺页 9 次 → M=4 缺页 10 次（出现 Belady 异常）':'LRU：M=3 缺页 10 次 → M=4 缺页 8 次（无 Belady 异常）'}</span>
+      `;
+      document.querySelectorAll('#subbar button').forEach(b => {
+        b.onclick = () => { state.q6Algo = b.dataset.a; render(); };
+      });
+      const r3 = simPage(state.q6Algo, 3), r4 = simPage(state.q6Algo, 4);
+      const W = 740, H = 210, cw = 27, ch = 23;
+      let s = `<svg viewBox="0 0 ${W} ${H}">`;
+      [[3, r3, 18], [4, r4, 388]].forEach(([M, res, ox]) => {
+        const isBelady = state.q6Algo === 'FIFO' && M === 4;
+        s += `<text x="${ox}" y="18" font-size="12.5" font-weight="700" fill="${isBelady?C.err:C.fg}">${state.q6Algo} (M=${M}) · 缺页 ${res.faults}/12 (${(res.faults/12*100).toFixed(1)}%)</text>`;
+        res.hist.forEach((h, i) => {
+          const x = ox + i * cw;
+          s += `<rect x="${x}" y="28" width="${cw}" height="${ch}" fill="#e2e8f0" stroke="${C.border}"/>`;
+          s += `<text x="${x+cw/2}" y="44" text-anchor="middle" font-size="11.5" font-weight="700" fill="${C.fg}">${h.p}</text>`;
+          for (let r = 0; r < M; r++) {
+            const y = 28 + (r + 1) * ch;
+            const val = h.f[r] ?? '';
+            const hl = h.flt && val === h.p;
+            s += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${hl?'#dbeafe':'#ffffff'}" stroke="${C.border}"/>`;
+            s += `<text x="${x+cw/2}" y="${y+16}" text-anchor="middle" font-size="11.5" font-weight="${hl?700:500}" fill="${hl?'#1d4ed8':C.fg}">${val}</text>`;
+          }
+          const sy = 28 + (M + 1) * ch;
+          s += `<rect x="${x}" y="${sy}" width="${cw}" height="${ch}" fill="${h.flt?'#fef2f2':'#f0fdf4'}" stroke="${C.border}"/>`;
+          s += `<text x="${x+cw/2}" y="${sy+16}" text-anchor="middle" font-size="11" font-weight="700" fill="${h.flt?C.err:C.ok}">${h.flt?'缺':'✓'}</text>`;
+        });
+      });
+      s += `</svg>`;
+      document.getElementById('stage').innerHTML = s;
+    }
+
+    function renderQ7() {
+      const algos = {
+        FCFS: { pts: [100,190,10,160,80,90,125,30,20,140,25], tot: 885, col: C.c1 },
+        SSTF: { pts: [100,90,80,125,140,160,190,30,25,20,10], tot: 310, col: C.c2 },
+        SCAN: { pts: [100,125,140,160,190,90,80,30,25,20,10], tot: 270, col: C.c4 },
+        CSCAN: { pts: [100,125,140,160,190,10,20,25,30,80,90], tot: 350, col: C.c3 },
+      };
+      const cur = algos[state.q7Algo];
+      document.getElementById('subbar').innerHTML = `
+        <div class="btn-group">
+          ${Object.keys(algos).map(a => `<button data-a="${a}" class="${state.q7Algo === a ? 'active' : ''}">${a}</button>`).join('')}
+        </div>
+        <span class="mono" style="color:var(--fg);font-weight:600">总寻道 = ${cur.tot} · 平均寻道 = ${(cur.tot/10).toFixed(1)}</span>
+      `;
+      document.querySelectorAll('#subbar button').forEach(b => {
+        b.onclick = () => { state.q7Algo = b.dataset.a; render(); };
+      });
+
+      const W = 740, H = 228, axL = 32, axR = 708;
+      const toX = v => axL + (v / 199) * (axR - axL);
+      let s = `<svg viewBox="0 0 ${W} ${H}">`;
+      s += `<line x1="${axL}" y1="26" x2="${axR}" y2="26" stroke="${C.border}" stroke-width="1.5"/>`;
+      [0,25,50,100,150,199].forEach(tk => {
+        const x = toX(tk);
+        s += `<line x1="${x}" y1="21" x2="${x}" y2="31" stroke="${C.muted}" stroke-width="1.2"/>`;
+        s += `<text x="${x}" y="15" text-anchor="middle" font-size="11" fill="${C.muted}">${tk}</text>`;
+      });
+      const coords = cur.pts.map((v, i) => [toX(v), 40 + i * 17, v]);
+      s += `<polyline points="${coords.map(c=>`${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ')}" fill="none" stroke="${cur.col}" stroke-width="2.2"/>`;
+      coords.forEach(([x, y, v], i) => {
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i===0?4.5:3.8}" fill="${i===0?C.err:'#ffffff'}" stroke="${cur.col}" stroke-width="2"/>`;
+        const dx = v >= 180 ? -8 : 8, anc = v >= 180 ? 'end' : 'start';
+        s += `<text x="${(x+dx).toFixed(1)}" y="${(y+3.5).toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="700" fill="${C.fg}" paint-order="stroke" stroke="#ffffff" stroke-width="4">${i===0?`${v}(起点)`:v}</text>`;
+      });
+      s += `</svg>`;
+      document.getElementById('stage').innerHTML = s;
+    }
+
+    function render() {
+      renderTabs();
+      if (state.tab === 'q1') renderQ1();
+      else if (state.tab === 'q2') renderQ2();
+      else if (state.tab === 'q4') renderQ4();
+      else if (state.tab === 'q5') renderQ5();
+      else if (state.tab === 'q6') renderQ6();
+      else if (state.tab === 'q7') renderQ7();
+    }
+
+    render();
+  </script>
+</body>
+</html>

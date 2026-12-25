@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="460" viewBox="0 0 900 460">
+  <rect width="900" height="460" fill="#FFFFFF"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#D97706"/>
+    </marker>
+  </defs>
+
+  <text x="450" y="38" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="22" font-weight="700" fill="#0F172A">SPOOLing 假脱机系统数据通路</text>
+
+  <!-- Left: Slow I/O Devices -->
+  <rect x="30" y="75" width="165" height="350" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="112" y="102" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#334155">低速外设</text>
+
+  <rect x="48" y="130" width="130" height="62" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="113" y="157" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#1E3A8A">输入设备</text>
+  <text x="113" y="178" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#475569">读卡机 / 扫描仪</text>
+
+  <rect x="48" y="305" width="130" height="62" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="113" y="332" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#92400E">输出设备</text>
+  <text x="113" y="353" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#475569">打印机（共享化）</text>
+
+  <!-- Middle: Main Memory (RAM) -->
+  <rect x="255" y="75" width="335" height="350" rx="10" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="422" y="102" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#166534">主存（RAM）</text>
+
+  <rect x="275" y="125" width="130" height="52" rx="6" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="340" y="156" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#1E40AF">输入缓冲区</text>
+
+  <rect x="435" y="125" width="135" height="52" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="502" y="148" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#1E3A8A">输入进程 SPi</text>
+  <text x="502" y="167" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#1E40AF">模拟外围控制机</text>
+
+  <rect x="315" y="218" width="215" height="64" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="422" y="246" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#14532D">用户进程（CPU）</text>
+  <text x="422" y="268" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#166534">直接与磁盘井高速交互</text>
+
+  <rect x="275" y="318" width="130" height="52" rx="6" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="340" y="349" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#92400E">输出缓冲区</text>
+
+  <rect x="435" y="318" width="135" height="52" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="502" y="341" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="15" font-weight="600" fill="#78350F">输出进程 SPo</text>
+  <text x="502" y="360" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#92400E">模拟外围控制机</text>
+
+  <!-- Right: Disk (Secondary Storage) -->
+  <rect x="650" y="75" width="220" height="350" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.8"/>
+  <text x="760" y="102" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#991B1B">磁盘外存（后援）</text>
+  <text x="760" y="122" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#DC2626">非高速内存</text>
+
+  <rect x="675" y="142" width="170" height="72" rx="8" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1.8"/>
+  <text x="760" y="173" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#1E40AF">输入井</text>
+  <text x="760" y="195" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#475569">暂存输入作业数据</text>
+
+  <rect x="675" y="295" width="170" height="72" rx="8" fill="#FFFFFF" stroke="#F59E0B" stroke-width="1.8"/>
+  <text x="760" y="326" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#92400E">输出井</text>
+  <text x="760" y="348" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#475569">暂存待输出数据</text>
+
+  <text x="760" y="260" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#7F1D1D">井管理程序控制交换</text>
+
+  <!-- Arrows: Input flow (Blue) -->
+  <line x1="178" y1="151" x2="273" y2="151" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <line x1="405" y1="151" x2="433" y2="151" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <line x1="570" y1="158" x2="673" y2="158" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 675 196 L 555 196 L 555 236 L 532 236" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Arrows: Output flow (Orange) -->
+  <path d="M 530 264 L 555 264 L 555 308 L 673 308" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <line x1="675" y1="344" x2="572" y2="344" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <line x1="435" y1="344" x2="407" y2="344" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+  <line x1="275" y1="344" x2="180" y2="344" stroke="#D97706" stroke-width="2" marker-end="url(#arrow-orange)"/>
+</svg>

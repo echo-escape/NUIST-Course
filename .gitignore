@@ -8,7 +8,7 @@ Desktop.ini
 .vscode/
 .idea/
 
-# LaTeX build artifacts
+# LaTeX build artifacts (deliberately exclude broad *.log / *.out so lab logs and sample outputs are not ignored)
 *.aux
 *.bbl
 *.blg
@@ -18,10 +18,8 @@ Desktop.ini
 *.ilg
 *.ind
 *.lof
-*.log
 *.lot
 *.nav
-*.out
 *.snm
 *.synctex.gz
 *.synctex(busy)
@@ -41,9 +39,16 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+target/
 
-# Large temporary staging & local archives
+# Large temporary staging & local root archives
 .bigFile/
 /*.zip
 /*.rar
 /*.7z
+
+# VitePress site build & generated staging files
+site/node_modules/
+site/docs/
+site/.vitepress/cache/
+site/.vitepress/dist/

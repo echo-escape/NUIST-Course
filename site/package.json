@@ -1,0 +1,17 @@
+{
+  "name": "nuist-course-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node scripts/sync-courses.mjs",
+    "check": "node scripts/check-repo.mjs",
+    "dev": "node scripts/sync-courses.mjs && vitepress dev .",
+    "build": "node scripts/sync-courses.mjs && vitepress build .",
+    "preview": "vitepress preview ."
+  },
+  "dependencies": {
+    "markdown-it-mathjax3": "^4.3.2",
+    "mermaid": "^11.4.1",
+    "vitepress": "^1.6.3"
+  }
+}

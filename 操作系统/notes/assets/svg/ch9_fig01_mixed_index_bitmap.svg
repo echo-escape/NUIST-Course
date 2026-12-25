@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500">
+  <rect width="960" height="500" fill="#FFFFFF"/>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="ar-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB"/>
+    </marker>
+  </defs>
+
+  <text x="480" y="36" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="22" font-weight="700" fill="#0F172A">UNIX 混合索引寻址与成组链接法示意图</text>
+
+  <!-- Left Panel: UNIX Mixed Index -->
+  <rect x="25" y="65" width="465" height="405" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="257" y="95" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#0F172A">1. UNIX inode 混合索引结构</text>
+
+  <!-- inode address array -->
+  <rect x="45" y="120" width="120" height="56" rx="4" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="105" y="144" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#1E3A8A">iaddr[0..9]</text>
+  <text x="105" y="164" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#1E40AF">10 个直接地址</text>
+
+  <rect x="45" y="195" width="120" height="48" rx="4" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="105" y="216" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#166534">iaddr[10]</text>
+  <text x="105" y="234" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#14532D">一次间址</text>
+
+  <rect x="45" y="268" width="120" height="48" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+  <text x="105" y="289" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#92400E">iaddr[11]</text>
+  <text x="105" y="307" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#78350F">二次间址</text>
+
+  <rect x="45" y="345" width="120" height="48" rx="4" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="105" y="366" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="600" fill="#991B1B">iaddr[12]</text>
+  <text x="105" y="384" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="12" fill="#7F1D1D">三次间址</text>
+
+  <!-- Direct blocks -->
+  <rect x="385" y="124" width="85" height="48" rx="4" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="427" y="153" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#1E3A8A">数据块</text>
+  <line x1="165" y1="148" x2="383" y2="148" stroke="#2563EB" stroke-width="1.8" marker-end="url(#ar-b)"/>
+
+  <!-- 1-level indirect -->
+  <rect x="200" y="198" width="75" height="42" rx="4" fill="#FFFFFF" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="237" y="224" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#166534">1级索引</text>
+  <rect x="385" y="198" width="85" height="42" rx="4" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="427" y="224" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#1E3A8A">数据块</text>
+  <line x1="165" y1="219" x2="198" y2="219" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+  <line x1="275" y1="219" x2="383" y2="219" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <!-- 2-level indirect -->
+  <rect x="200" y="271" width="75" height="42" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="237" y="297" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#92400E">1级索引</text>
+  <rect x="295" y="271" width="70" height="42" rx="4" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5"/>
+  <text x="330" y="297" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#92400E">2级索引</text>
+  <rect x="385" y="271" width="85" height="42" rx="4" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="427" y="297" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#1E3A8A">数据块</text>
+  <line x1="165" y1="292" x2="198" y2="292" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+  <line x1="275" y1="292" x2="293" y2="292" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+  <line x1="365" y1="292" x2="383" y2="292" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <!-- 3-level indirect -->
+  <rect x="200" y="348" width="75" height="42" rx="4" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="237" y="374" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#991B1B">1级索引</text>
+  <rect x="295" y="348" width="70" height="42" rx="4" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="330" y="374" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#991B1B">2级索引</text>
+  <rect x="295" y="405" width="70" height="42" rx="4" fill="#FFFFFF" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="330" y="431" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#991B1B">3级索引</text>
+  <rect x="385" y="405" width="85" height="42" rx="4" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="427" y="431" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="600" fill="#1E3A8A">数据块</text>
+  <line x1="165" y1="369" x2="198" y2="369" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+  <line x1="275" y1="369" x2="293" y2="369" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+  <line x1="330" y1="390" x2="330" y2="403" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+  <line x1="365" y1="426" x2="383" y2="426" stroke="#334155" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <!-- Right Panel: Group Linking -->
+  <rect x="510" y="65" width="425" height="405" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="722" y="95" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="16" font-weight="700" fill="#0F172A">2. 成组链接法（超级块 + 组长块链）</text>
+
+  <!-- Superblock -->
+  <rect x="530" y="125" width="120" height="220" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="2"/>
+  <text x="590" y="150" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="700" fill="#14532D">超级块栈</text>
+  <text x="590" y="170" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#166534">N = 100</text>
+  <rect x="542" y="182" width="96" height="28" fill="#FFFFFF" stroke="#16A34A" stroke-width="1"/>
+  <text x="590" y="201" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#166534">S.free[99]=1</text>
+  <text x="590" y="232" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" fill="#166534">⋮</text>
+  <rect x="542" y="246" width="96" height="28" fill="#FFFFFF" stroke="#16A34A" stroke-width="1"/>
+  <text x="590" y="265" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#166534">S.free[1]=99</text>
+  <rect x="542" y="284" width="96" height="32" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>
+  <text x="590" y="305" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="700" fill="#854D0E">S.free[0]=100</text>
+
+  <!-- Group Leader 1 (Block 100) -->
+  <rect x="678" y="125" width="112" height="220" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.8"/>
+  <text x="734" y="150" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="700" fill="#1E3A8A">组长块 100</text>
+  <text x="734" y="170" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#1E40AF">N = 100</text>
+  <rect x="688" y="182" width="92" height="28" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1"/>
+  <text x="734" y="201" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#1E3A8A">[99]: 101</text>
+  <text x="734" y="232" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" fill="#1E3A8A">⋮</text>
+  <rect x="688" y="246" width="92" height="28" fill="#FFFFFF" stroke="#3B82F6" stroke-width="1"/>
+  <text x="734" y="265" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#1E3A8A">[1]: 199</text>
+  <rect x="688" y="284" width="92" height="32" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.5"/>
+  <text x="734" y="305" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="700" fill="#854D0E">[0]: 200</text>
+
+  <!-- Group Leader 2 (Block 200, last group) -->
+  <rect x="818" y="125" width="102" height="220" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.8"/>
+  <text x="869" y="150" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" font-weight="700" fill="#334155">组长块 200</text>
+  <text x="869" y="170" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#475569">N = 99 (末组)</text>
+  <rect x="826" y="182" width="86" height="28" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="869" y="201" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#334155">[98]: 201</text>
+  <text x="869" y="232" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="14" fill="#334155">⋮</text>
+  <rect x="826" y="246" width="86" height="28" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+  <text x="869" y="265" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#334155">[1]: 299</text>
+  <rect x="826" y="284" width="86" height="32" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+  <text x="869" y="305" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" font-weight="700" fill="#0F172A">[0]: 0 (结束)</text>
+
+  <!-- Linking arrows -->
+  <path d="M 638 300 C 658 300, 658 145, 676 145" fill="none" stroke="#CA8A04" stroke-width="2.2" marker-end="url(#ar)"/>
+  <path d="M 780 300 C 798 300, 798 145, 816 145" fill="none" stroke="#CA8A04" stroke-width="2.2" marker-end="url(#ar)"/>
+
+  <text x="722" y="388" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#334155">分配栈空时：读入下组组长块并分配该组长块</text>
+  <text x="722" y="412" text-anchor="middle" font-family="'Noto Sans CJK SC', 'Source Han Sans CN', sans-serif" font-size="13" fill="#334155">回收栈满时：将超级块栈写入新回收块作新组长</text>
+</svg>

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500">
+  <defs>
+    <style>
+      text { font-family: "Noto Sans CJK SC", "Source Han Sans CN", sans-serif; fill: #0f172a; }
+      .title { font-size: 22px; font-weight: 700; }
+      .sec-title { font-size: 16px; font-weight: 700; }
+      .box-title { font-size: 15px; font-weight: 700; }
+      .sub { font-size: 13px; fill: #475569; }
+      .node-txt { font-size: 14px; font-weight: 700; }
+      .tag { font-size: 12px; font-weight: 600; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+    </marker>
+  </defs>
+
+  <rect width="960" height="500" fill="#ffffff" />
+  <text x="480" y="34" text-anchor="middle" class="title">简单 Clock 与改进型 Clock (A, M) 置换算法</text>
+
+  <!-- Left Panel: Circular Clock Buffer -->
+  <rect x="28" y="56" width="420" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="238" y="84" text-anchor="middle" class="sec-title">环形队列与时钟指针扫描</text>
+
+  <!-- Outer circle track -->
+  <circle cx="238" cy="252" r="118" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4" />
+
+  <!-- Clockwise direction arc -->
+  <path d="M 308 136 A 142 142 0 0 1 366 172" fill="none" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)" />
+  <text x="368" y="138" text-anchor="middle" class="tag" style="fill:#2563eb;">顺时针扫描</text>
+
+  <!-- 6 Page Frame Boxes around the circle (center 238,252, r=118) -->
+  <!-- Top: (238, 134) -->
+  <rect x="188" y="106" width="100" height="46" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+  <text x="238" y="126" text-anchor="middle" class="node-txt">页 2 (A=0,M=0)</text>
+  <text x="238" y="144" text-anchor="middle" class="tag" style="fill:#dc2626;">第1类 · 优先淘汰</text>
+
+  <!-- Top-Right: (340, 193) -> let's place at (342, 194) -->
+  <rect x="292" y="178" width="104" height="46" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+  <text x="344" y="198" text-anchor="middle" class="node-txt">页 5 (A=1,M=0)</text>
+  <text x="344" y="216" text-anchor="middle" class="tag" style="fill:#2563eb;">第3类 · 置A=0</text>
+
+  <!-- Bottom-Right: (342, 310) -->
+  <rect x="292" y="288" width="104" height="46" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+  <text x="344" y="308" text-anchor="middle" class="node-txt">页 1 (A=0,M=1)</text>
+  <text x="344" y="326" text-anchor="middle" class="tag" style="fill:#a16207;">第2类 · 需写回</text>
+
+  <!-- Bottom: (238, 370) -->
+  <rect x="186" y="352" width="104" height="46" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2" />
+  <text x="238" y="372" text-anchor="middle" class="node-txt">页 7 (A=1,M=1)</text>
+  <text x="238" y="390" text-anchor="middle" class="tag" style="fill:#6d28d9;">第4类 · 置A=0</text>
+
+  <!-- Bottom-Left: (134, 310) -->
+  <rect x="80" y="288" width="104" height="46" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+  <text x="132" y="308" text-anchor="middle" class="node-txt">页 4 (A=1,M=0)</text>
+  <text x="132" y="326" text-anchor="middle" class="tag" style="fill:#2563eb;">第3类 · 置A=0</text>
+
+  <!-- Top-Left: (134, 194) -->
+  <rect x="80" y="178" width="104" height="46" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+  <text x="132" y="198" text-anchor="middle" class="node-txt">页 3 (A=0,M=1)</text>
+  <text x="132" y="216" text-anchor="middle" class="tag" style="fill:#a16207;">第2类 · 需写回</text>
+
+  <!-- Center Clock Hand pointing to Top -->
+  <circle cx="238" cy="252" r="24" fill="#1e293b" />
+  <text x="238" y="257" text-anchor="middle" class="badge" style="fill:#ffffff;">指针</text>
+  <line x1="238" y1="228" x2="238" y2="160" stroke="#dc2626" stroke-width="3" marker-end="url(#arrow-red)" />
+
+  <!-- Bottom note inside left panel -->
+  <rect x="48" y="416" width="380" height="40" rx="8" fill="#eff6ff" stroke="#93c5fd" />
+  <text x="238" y="441" text-anchor="middle" class="sub" style="fill:#1e3a8a;">简单 Clock 仅看 A：A=0 淘汰；A=1 置 0 后移</text>
+
+  <!-- Right Panel: Improved Clock 4-Round Decision Flow -->
+  <rect x="472" y="56" width="460" height="416" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+  <text x="702" y="84" text-anchor="middle" class="sec-title">改进型 Clock 四轮扫描优先顺序</text>
+
+  <!-- Round 1 -->
+  <rect x="496" y="106" width="270" height="58" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+  <text x="631" y="130" text-anchor="middle" class="box-title" style="fill:#065f46;">第 1 轮：找 (A=0, M=0)</text>
+  <text x="631" y="150" text-anchor="middle" class="sub">不修改访问位 A（最佳：未用且未改）</text>
+
+  <!-- Round 2 -->
+  <rect x="496" y="190" width="270" height="58" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" />
+  <text x="631" y="214" text-anchor="middle" class="box-title" style="fill:#1d4ed8;">第 2 轮：找 (A=0, M=1)</text>
+  <text x="631" y="234" text-anchor="middle" class="sub">沿途将扫描过的页 A 全部置 0</text>
+
+  <!-- Round 3 -->
+  <rect x="496" y="274" width="270" height="58" rx="8" fill="#fefce8" stroke="#ca8a04" stroke-width="2" />
+  <text x="631" y="298" text-anchor="middle" class="box-title" style="fill:#a16207;">第 3 轮：找 (A=0, M=0)</text>
+  <text x="631" y="318" text-anchor="middle" class="sub">原第 3 类 (1,0) 已在上一轮变为 (0,0)</text>
+
+  <!-- Round 4 -->
+  <rect x="496" y="358" width="270" height="58" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" />
+  <text x="631" y="382" text-anchor="middle" class="box-title" style="fill:#dc2626;">第 4 轮：找 (A=0, M=1)</text>
+  <text x="631" y="402" text-anchor="middle" class="sub">原第 4 类 (1,1) 已变为 (0,1)，必命中</text>
+
+  <!-- Arrows between rounds (Miss) -->
+  <line x1="631" y1="164" x2="631" y2="190" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="676" y="182" class="tag">未找到</text>
+  <line x1="631" y1="248" x2="631" y2="274" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="676" y="266" class="tag">未找到</text>
+  <line x1="631" y1="332" x2="631" y2="358" stroke="#334155" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="676" y="350" class="tag">未找到</text>
+
+  <!-- Evict target box -->
+  <rect x="802" y="228" width="112" height="68" rx="10" fill="#1e293b" />
+  <text x="858" y="258" text-anchor="middle" class="box-title" style="fill:#ffffff;">选定淘汰页</text>
+  <text x="858" y="278" text-anchor="middle" class="tag" style="fill:#cbd5e1;">指针后移一格</text>
+
+  <line x1="766" y1="135" x2="858" y2="135" stroke="#059669" stroke-width="2" />
+  <line x1="858" y1="135" x2="858" y2="228" stroke="#059669" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="766" y1="219" x2="802" y2="248" stroke="#2563eb" stroke-width="2" marker-end="url(#arrow-blue)" />
+  <line x1="766" y1="303" x2="802" y2="276" stroke="#ca8a04" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="766" y1="387" x2="858" y2="387" stroke="#dc2626" stroke-width="2" />
+  <line x1="858" y1="387" x2="858" y2="296" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)" />
+
+  <text x="812" y="128" class="tag" style="fill:#059669;">找到</text>
+  <text x="812" y="405" class="tag" style="fill:#dc2626;">找到</text>
+
+  <rect x="496" y="428" width="418" height="32" rx="6" fill="#ecfdf5" stroke="#6ee7b7" />
+  <text x="705" y="449" text-anchor="middle" class="sub" style="fill:#065f46;">最多 4 轮必找到淘汰页；优先淘汰未修改页 (M=0) 减少写盘</text>
+</svg>

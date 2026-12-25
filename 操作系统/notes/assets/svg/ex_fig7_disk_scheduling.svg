@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <defs>
+    <style>
+      text { font-family: "Source Han Sans CN", "Noto Sans CJK SC", sans-serif; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#DC2626"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#2563EB"/>
+    </marker>
+    <pattern id="hatch-io" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#000000" stroke-opacity="0.12" stroke-width="2"/>
+    </pattern>
+    <pattern id="hatch-os" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="8" height="8" fill="#E2E8F0"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94A3B8" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="560" fill="#FFFFFF"/>
+  <text x="500.0" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">题 7：磁盘调度磁头寻道轨迹图（初始磁头 = 100，由外向里移动）</text>
+<rect x="45" y="62" width="430" height="225" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="59" y="84" font-size="14" font-weight="700" fill="#0F172A">FCFS（先来先服务）</text>
+<text x="461" y="84" text-anchor="end" font-size="12" font-weight="600" fill="#2563EB">总寻道 = 885，平均 = 88.5</text>
+<line x1="67" y1="110" x2="453" y2="110" stroke="#64748B" stroke-width="1.5"/>
+<line x1="67.0" y1="106" x2="67.0" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="67.0" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">0</text>
+<line x1="115.49246231155779" y1="106" x2="115.49246231155779" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="115.49246231155779" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">25</text>
+<line x1="163.98492462311557" y1="106" x2="163.98492462311557" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="163.98492462311557" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">50</text>
+<line x1="260.96984924623115" y1="106" x2="260.96984924623115" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="260.96984924623115" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">100</text>
+<line x1="357.95477386934675" y1="106" x2="357.95477386934675" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="357.95477386934675" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">150</text>
+<line x1="453.0" y1="106" x2="453.0" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="453.0" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">199</text>
+<polyline points="261.0,122.0 435.5,137.5 86.4,153.0 377.4,168.5 222.2,184.0 241.6,199.5 309.5,215.0 125.2,230.5 105.8,246.0 338.6,261.5 115.5,277.0" fill="none" stroke="#2563EB" stroke-width="2.2"/>
+<circle cx="261.0" cy="122.0" r="4.5" fill="#DC2626" stroke="#2563EB" stroke-width="2"/>
+<text x="269.0" y="120.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">100(起点)</text>
+<circle cx="435.5" cy="137.5" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="435.5" y="128.5" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">190</text>
+<circle cx="86.4" cy="153.0" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="94.4" y="157.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">10</text>
+<circle cx="377.4" cy="168.5" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="385.4" y="172.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">160</text>
+<circle cx="222.2" cy="184.0" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="230.2" y="188.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">80</text>
+<circle cx="241.6" cy="199.5" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="249.6" y="203.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">90</text>
+<circle cx="309.5" cy="215.0" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="317.5" y="219.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">125</text>
+<circle cx="125.2" cy="230.5" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="133.2" y="234.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">30</text>
+<circle cx="105.8" cy="246.0" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="113.8" y="250.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">20</text>
+<circle cx="338.6" cy="261.5" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="346.6" y="265.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">140</text>
+<circle cx="115.5" cy="277.0" r="3.8" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+<text x="123.5" y="281.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">25</text>
+<rect x="525" y="62" width="430" height="225" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="539" y="84" font-size="14" font-weight="700" fill="#0F172A">SSTF（最短寻道时间优先）</text>
+<text x="941" y="84" text-anchor="end" font-size="12" font-weight="600" fill="#059669">总寻道 = 310，平均 = 31.0</text>
+<line x1="547" y1="110" x2="933" y2="110" stroke="#64748B" stroke-width="1.5"/>
+<line x1="547.0" y1="106" x2="547.0" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="547.0" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">0</text>
+<line x1="595.4924623115578" y1="106" x2="595.4924623115578" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="595.4924623115578" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">25</text>
+<line x1="643.9849246231156" y1="106" x2="643.9849246231156" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="643.9849246231156" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">50</text>
+<line x1="740.9698492462312" y1="106" x2="740.9698492462312" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="740.9698492462312" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">100</text>
+<line x1="837.9547738693468" y1="106" x2="837.9547738693468" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="837.9547738693468" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">150</text>
+<line x1="933.0" y1="106" x2="933.0" y2="114" stroke="#64748B" stroke-width="1.2"/>
+<text x="933.0" y="102" text-anchor="middle" font-size="10.5" fill="#64748B">199</text>
+<polyline points="741.0,122.0 721.6,137.5 702.2,153.0 789.5,168.5 818.6,184.0 857.4,199.5 915.5,215.0 605.2,230.5 595.5,246.0 585.8,261.5 566.4,277.0" fill="none" stroke="#059669" stroke-width="2.2"/>
+<circle cx="741.0" cy="122.0" r="4.5" fill="#DC2626" stroke="#059669" stroke-width="2"/>
+<text x="749.0" y="120.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">100(起点)</text>
+<circle cx="721.6" cy="137.5" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="729.6" y="141.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">90</text>
+<circle cx="702.2" cy="153.0" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="710.2" y="157.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">80</text>
+<circle cx="789.5" cy="168.5" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="797.5" y="172.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">125</text>
+<circle cx="818.6" cy="184.0" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="826.6" y="188.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">140</text>
+<circle cx="857.4" cy="199.5" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="865.4" y="203.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">160</text>
+<circle cx="915.5" cy="215.0" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="915.5" y="206.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">190</text>
+<circle cx="605.2" cy="230.5" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="613.2" y="234.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">30</text>
+<circle cx="595.5" cy="246.0" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="603.5" y="250.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">25</text>
+<circle cx="585.8" cy="261.5" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="593.8" y="265.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">20</text>
+<circle cx="566.4" cy="277.0" r="3.8" fill="#FFFFFF" stroke="#059669" stroke-width="2"/>
+<text x="574.4" y="281.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">10</text>
+<rect x="45" y="315" width="430" height="225" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="59" y="337" font-size="14" font-weight="700" fill="#0F172A">SCAN（扫描算法 · 国内教材口径）</text>
+<text x="461" y="337" text-anchor="end" font-size="12" font-weight="600" fill="#7C3AED">总寻道 = 270，平均 = 27.0</text>
+<line x1="67" y1="363" x2="453" y2="363" stroke="#64748B" stroke-width="1.5"/>
+<line x1="67.0" y1="359" x2="67.0" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="67.0" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">0</text>
+<line x1="115.49246231155779" y1="359" x2="115.49246231155779" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="115.49246231155779" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">25</text>
+<line x1="163.98492462311557" y1="359" x2="163.98492462311557" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="163.98492462311557" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">50</text>
+<line x1="260.96984924623115" y1="359" x2="260.96984924623115" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="260.96984924623115" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">100</text>
+<line x1="357.95477386934675" y1="359" x2="357.95477386934675" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="357.95477386934675" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">150</text>
+<line x1="453.0" y1="359" x2="453.0" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="453.0" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">199</text>
+<polyline points="261.0,375.0 309.5,390.5 338.6,406.0 377.4,421.5 435.5,437.0 241.6,452.5 222.2,468.0 125.2,483.5 115.5,499.0 105.8,514.5 86.4,530.0" fill="none" stroke="#7C3AED" stroke-width="2.2"/>
+<circle cx="261.0" cy="375.0" r="4.5" fill="#DC2626" stroke="#7C3AED" stroke-width="2"/>
+<text x="269.0" y="373.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">100(起点)</text>
+<circle cx="309.5" cy="390.5" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="317.5" y="394.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">125</text>
+<circle cx="338.6" cy="406.0" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="346.6" y="410.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">140</text>
+<circle cx="377.4" cy="421.5" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="385.4" y="425.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">160</text>
+<circle cx="435.5" cy="437.0" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="435.5" y="428.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">190</text>
+<circle cx="241.6" cy="452.5" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="249.6" y="456.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">90</text>
+<circle cx="222.2" cy="468.0" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="230.2" y="472.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">80</text>
+<circle cx="125.2" cy="483.5" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="133.2" y="487.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">30</text>
+<circle cx="115.5" cy="499.0" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="123.5" y="503.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">25</text>
+<circle cx="105.8" cy="514.5" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="113.8" y="518.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">20</text>
+<circle cx="86.4" cy="530.0" r="3.8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="2"/>
+<text x="94.4" y="534.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">10</text>
+<rect x="525" y="315" width="430" height="225" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="539" y="337" font-size="14" font-weight="700" fill="#0F172A">CSCAN（循环扫描 · 国内教材口径）</text>
+<text x="941" y="337" text-anchor="end" font-size="12" font-weight="600" fill="#D97706">总寻道 = 350，平均 = 35.0</text>
+<line x1="547" y1="363" x2="933" y2="363" stroke="#64748B" stroke-width="1.5"/>
+<line x1="547.0" y1="359" x2="547.0" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="547.0" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">0</text>
+<line x1="595.4924623115578" y1="359" x2="595.4924623115578" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="595.4924623115578" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">25</text>
+<line x1="643.9849246231156" y1="359" x2="643.9849246231156" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="643.9849246231156" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">50</text>
+<line x1="740.9698492462312" y1="359" x2="740.9698492462312" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="740.9698492462312" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">100</text>
+<line x1="837.9547738693468" y1="359" x2="837.9547738693468" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="837.9547738693468" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">150</text>
+<line x1="933.0" y1="359" x2="933.0" y2="367" stroke="#64748B" stroke-width="1.2"/>
+<text x="933.0" y="355" text-anchor="middle" font-size="10.5" fill="#64748B">199</text>
+<polyline points="741.0,375.0 789.5,390.5 818.6,406.0 857.4,421.5 915.5,437.0 566.4,452.5 585.8,468.0 595.5,483.5 605.2,499.0 702.2,514.5 721.6,530.0" fill="none" stroke="#D97706" stroke-width="2.2"/>
+<circle cx="741.0" cy="375.0" r="4.5" fill="#DC2626" stroke="#D97706" stroke-width="2"/>
+<text x="749.0" y="373.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">100(起点)</text>
+<circle cx="789.5" cy="390.5" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="797.5" y="394.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">125</text>
+<circle cx="818.6" cy="406.0" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="826.6" y="410.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">140</text>
+<circle cx="857.4" cy="421.5" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="865.4" y="425.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">160</text>
+<circle cx="915.5" cy="437.0" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="915.5" y="428.0" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">190</text>
+<circle cx="566.4" cy="452.5" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="574.4" y="456.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">10</text>
+<circle cx="585.8" cy="468.0" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="593.8" y="472.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">20</text>
+<circle cx="595.5" cy="483.5" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="603.5" y="487.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">25</text>
+<circle cx="605.2" cy="499.0" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="613.2" y="503.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">30</text>
+<circle cx="702.2" cy="514.5" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="710.2" y="518.5" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">80</text>
+<circle cx="721.6" cy="530.0" r="3.8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+<text x="729.6" y="534.0" text-anchor="start" font-size="10.5" font-weight="700" fill="#1E293B" paint-order="stroke" stroke="#F8FAFC" stroke-width="4" stroke-linejoin="round">90</text>
+</svg>
