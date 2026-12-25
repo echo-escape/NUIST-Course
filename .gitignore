@@ -1,0 +1,49 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# LaTeX build artifacts
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.snm
+*.synctex.gz
+*.synctex(busy)
+*.toc
+*.xdv
+
+# C / C++ / Java / Python build artifacts
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+*.class
+a.out
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large temporary staging & local archives
+.bigFile/
+/*.zip
+/*.rar
+/*.7z
