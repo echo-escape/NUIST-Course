@@ -18,6 +18,7 @@
 - [课程目录](#课程目录)
 - [相关开源项目索引](#相关开源项目索引)
 - [本地预览渲染站点](#本地预览渲染站点)
+- [参考与致谢](#参考与致谢)
 - [贡献与反馈](#贡献与反馈)
 
 ## 版权、协议与收录底线
@@ -78,6 +79,14 @@ pnpm install
 pnpm dev      # 启动本地开发预览
 pnpm build    # 执行完整静态构建（自动同步课程目录并校验链接）
 ```
+
+## 参考与致谢
+
+- **仓库结构与自动化思路**：参考了 [USTC-Resource/USTC-Course](https://github.com/USTC-Resource/USTC-Course) 的根目录按课程平铺及脚本扫描生成静态页的做法（原仓库使用 Python + Jekyll 文件目录页，本仓库在此基础上独立编写了基于 VitePress 的渲染站）。
+- **独立渲染站所基于的开源项目**：
+  - [vuejs/vitepress](https://github.com/vuejs/vitepress)：静态文档站框架与内置本地中文搜索
+  - [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid)：流程图与状态图渲染
+  - [mathjax/Mathjax-src](https://github.com/mathjax/Mathjax-src) 与 [nzt/markdown-it-mathjax3](https://github.com/nzt/markdown-it-mathjax3)：LaTeX 数学公式渲染
 
 ## 贡献与反馈
 

@@ -379,6 +379,11 @@ ${courseCards}
 | 课程 / 主题 | 仓库链接 | 简要说明 |
 |---|---|---|
 ${externalRows}
+
+## 参考与致谢
+
+- **仓库结构与自动化思路**：参考 [USTC-Resource/USTC-Course](https://github.com/USTC-Resource/USTC-Course)（本站在其“按课程组织 + 自动扫描构建”思路基础上独立编写）。
+- **站点依赖的开源项目**：[vuejs/vitepress](https://github.com/vuejs/vitepress)、[mermaid-js/mermaid](https://github.com/mermaid-js/mermaid)、[mathjax/Mathjax-src](https://github.com/mathjax/Mathjax-src) 与 [nzt/markdown-it-mathjax3](https://github.com/nzt/markdown-it-mathjax3)。
 `
 
   fs.writeFileSync(path.join(DOCS_DIR, 'index.md'), homeMd, 'utf8')

@@ -1,4 +1,4 @@
-name: Check Repository Hygiene
+name: Check Repository Hygiene and Site Build
 
 on:
   push:
@@ -12,10 +12,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: pnpm
+          cache-dependency-path: site/pnpm-lock.yaml
 
       - name: Run repository hygiene checks
         run: node site/scripts/check-repo.mjs
+
+      - name: Install site dependencies
+        working-directory: site
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify VitePress site build
+        working-directory: site
+        env:
+          SITE_BASE: /NUIST-Course/
+        run: pnpm build
